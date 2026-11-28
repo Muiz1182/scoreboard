@@ -39,6 +39,10 @@ function getDefaultScoreboardState() {
       title: 'MATCH PREVIEW',
       subtitle: '',
       venue: ''
+    },
+    playerSpotlight: {
+      visible: false,
+      player: null // { id, nama, nomor, teamNama, teamSisi, fouls, points }
     }
   };
 }

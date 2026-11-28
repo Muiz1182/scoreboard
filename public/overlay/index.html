@@ -198,6 +198,54 @@
 
     </div>
 
+    <!-- ============================================================ -->
+    <!-- 5. SPOTLIGHT PEMAIN (INDIVIDUAL FOULS & STATS LOWER THIRD) -->
+    <!-- ============================================================ -->
+    <div id="player-spotlight-box" class="player-spotlight-box is-hidden">
+      <!-- Aksen Warna Tim -->
+      <div id="spotlight-team-bar" class="spotlight-team-bar"></div>
+
+      <!-- Wadah Logo Tim -->
+      <div class="spotlight-logo-box">
+        <img id="spotlight-team-logo" src="" alt="Team Logo" class="spotlight-logo-img" style="display: none;">
+        <div id="spotlight-team-fallback" class="spotlight-logo-fallback">A</div>
+      </div>
+
+      <!-- Nomor Punggung -->
+      <div class="spotlight-number-box">
+        <span class="spotlight-hash">#</span><span id="spotlight-player-number" class="spotlight-number">7</span>
+      </div>
+
+      <!-- Info Nama & Posisi -->
+      <div class="spotlight-details">
+        <div class="spotlight-name-row">
+          <span id="spotlight-player-name" class="spotlight-name">ANDI PRATAMA</span>
+          <span id="spotlight-player-pos" class="spotlight-pos">PG</span>
+        </div>
+        <div class="spotlight-team-sub" id="spotlight-team-name">SMPN 9 PROBOLINGGO</div>
+      </div>
+
+      <!-- Indikator Fouls Individu -->
+      <div class="spotlight-stats-box">
+        <div class="spotlight-fouls-track">
+          <span class="spotlight-fouls-label">FOULS</span>
+          <div class="spotlight-foul-dots" id="spotlight-foul-dots">
+            <span class="foul-dot" data-foul="1"></span>
+            <span class="foul-dot" data-foul="2"></span>
+            <span class="foul-dot" data-foul="3"></span>
+            <span class="foul-dot" data-foul="4"></span>
+            <span class="foul-dot" data-foul="5"></span>
+          </div>
+          <span id="spotlight-foul-badge" class="spotlight-foul-badge">0 FOULS</span>
+        </div>
+
+        <div class="spotlight-points-track" id="spotlight-points-track">
+          <span class="spotlight-points-value" id="spotlight-player-points">0</span>
+          <span class="spotlight-points-label">PTS</span>
+        </div>
+      </div>
+    </div>
+
     <!-- Status Koneksi (Hanya muncul jika debug=1 atau server disconnect) -->
     <div id="connection-pill" class="connection-pill" style="display: none;">
       <span class="status-dot"></span>

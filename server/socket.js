@@ -27,6 +27,15 @@ async function getCachedOrFetchMatch(matchId) {
     [matchId]
   );
 
+  const playersRes = await db.query(`
+    SELECT p.id, p.team_id, t.sisi, t.nama as team_nama, t.warna as team_warna, t.logo_path as team_logo,
+           p.nomor_punggung, p.nama, p.posisi, p.is_starter, p.fouls, p.points
+    FROM players p
+    JOIN teams t ON p.team_id = t.id
+    WHERE t.match_id = $1
+    ORDER BY t.sisi, p.is_starter DESC, p.nomor_punggung ASC
+  `, [matchId]);
+
   const data = {
     matchId,
     nama: matchRes.rows[0].nama,
@@ -36,7 +45,8 @@ async function getCachedOrFetchMatch(matchId) {
     sponsorPath: matchRes.rows[0].sponsor_path,
     sponsorType: matchRes.rows[0].sponsor_type || 'image',
     subText: matchRes.rows[0].sub_text || 'FINAL • JAKARTA',
-    teams: teamsRes.rows
+    teams: teamsRes.rows,
+    players: playersRes.rows
   };
 
   matchMemoryCache.set(matchId, data);
@@ -462,6 +472,167 @@ function setupSocketIO(io, sessionMiddleware) {
         { visible, mode, title, subtitle, venue },
         cb
       );
+    });
+
+    // 9c. Aksi Foul Pemain Individu
+    socket.on('action:player_foul', async ({ matchId, playerId, delta, syncTeam = true }, cb) => {
+      if (!ensureAuth(cb)) return;
+      if (!playerId || ![-1, 1].includes(delta)) {
+        if (cb) cb({ error: 'Parameter foul pemain tidak valid.' });
+        return;
+      }
+
+      try {
+        const playerRes = await db.query(
+          `SELECT p.id, p.team_id, t.sisi, t.nama as team_nama, p.nomor_punggung, p.nama, p.fouls
+           FROM players p
+           JOIN teams t ON p.team_id = t.id
+           WHERE p.id = $1`,
+          [playerId]
+        );
+        if (playerRes.rows.length === 0) {
+          if (cb) cb({ error: 'Pemain tidak ditemukan.' });
+          return;
+        }
+
+        const p = playerRes.rows[0];
+        const newFouls = Math.max(0, Math.min(5, p.fouls + delta));
+
+        await db.query('UPDATE players SET fouls = $1 WHERE id = $2', [newFouls, playerId]);
+
+        // Jika syncTeam dan delta > 0, mutasikan foul tim
+        if (syncTeam && delta > 0) {
+          await handleMutation(
+            matchId,
+            `player_foul_${p.sisi}_#${p.nomor_punggung}`,
+            (state) => {
+              if (p.sisi === 'A') {
+                state.foulsA = Math.max(0, (state.foulsA || 0) + delta);
+                state.bonusA = state.foulsA >= 5;
+              } else {
+                state.foulsB = Math.max(0, (state.foulsB || 0) + delta);
+                state.bonusB = state.foulsB >= 5;
+              }
+              return state;
+            },
+            { playerId, nomor: p.nomor_punggung, fouls: newFouls }
+          );
+        }
+
+        const allPlayersRes = await db.query(`
+          SELECT p.id, p.team_id, t.sisi, t.nama as team_nama, t.warna as team_warna, t.logo_path as team_logo,
+                 p.nomor_punggung, p.nama, p.posisi, p.is_starter, p.fouls, p.points
+          FROM players p
+          JOIN teams t ON p.team_id = t.id
+          WHERE t.match_id = $1
+          ORDER BY t.sisi, p.is_starter DESC, p.nomor_punggung ASC
+        `, [matchId]);
+
+        io.to(`match:${matchId}`).emit('players:updated', allPlayersRes.rows);
+
+        if (cb) cb({ success: true, fouls: newFouls, isFoulOut: newFouls >= 5 });
+      } catch (err) {
+        console.error('[PLAYER FOUL ERROR]', err);
+        if (cb) cb({ error: 'Gagal memperbarui foul pemain.' });
+      }
+    });
+
+    // 9d. Aksi Poin Pemain Individu
+    socket.on('action:player_points', async ({ matchId, playerId, delta, syncTeam = true }, cb) => {
+      if (!ensureAuth(cb)) return;
+      if (!playerId || ![-1, 1, 2, 3].includes(delta)) {
+        if (cb) cb({ error: 'Parameter poin pemain tidak valid.' });
+        return;
+      }
+
+      try {
+        const playerRes = await db.query(
+          `SELECT p.id, p.team_id, t.sisi, t.nama as team_nama, p.nomor_punggung, p.nama, p.points
+           FROM players p
+           JOIN teams t ON p.team_id = t.id
+           WHERE p.id = $1`,
+          [playerId]
+        );
+        if (playerRes.rows.length === 0) {
+          if (cb) cb({ error: 'Pemain tidak ditemukan.' });
+          return;
+        }
+
+        const p = playerRes.rows[0];
+        const newPoints = Math.max(0, p.points + delta);
+
+        await db.query('UPDATE players SET points = $1 WHERE id = $2', [newPoints, playerId]);
+
+        if (syncTeam && delta !== 0) {
+          await handleMutation(
+            matchId,
+            `player_score_${p.sisi}_#${p.nomor_punggung}_+${delta}`,
+            (state) => {
+              if (p.sisi === 'A') {
+                state.scoreA = Math.max(0, (state.scoreA || 0) + delta);
+              } else {
+                state.scoreB = Math.max(0, (state.scoreB || 0) + delta);
+              }
+              return state;
+            },
+            { playerId, nomor: p.nomor_punggung, points: newPoints }
+          );
+        }
+
+        const allPlayersRes = await db.query(`
+          SELECT p.id, p.team_id, t.sisi, t.nama as team_nama, t.warna as team_warna, t.logo_path as team_logo,
+                 p.nomor_punggung, p.nama, p.posisi, p.is_starter, p.fouls, p.points
+          FROM players p
+          JOIN teams t ON p.team_id = t.id
+          WHERE t.match_id = $1
+          ORDER BY t.sisi, p.is_starter DESC, p.nomor_punggung ASC
+        `, [matchId]);
+
+        io.to(`match:${matchId}`).emit('players:updated', allPlayersRes.rows);
+
+        if (cb) cb({ success: true, points: newPoints });
+      } catch (err) {
+        console.error('[PLAYER POINTS ERROR]', err);
+        if (cb) cb({ error: 'Gagal memperbarui poin pemain.' });
+      }
+    });
+
+    // 9e. Aksi Spotlight Pemain ke Layar Siaran
+    socket.on('action:player_spotlight', async ({ matchId, playerId, visible }, cb) => {
+      if (!ensureAuth(cb)) return;
+
+      try {
+        let playerInfo = null;
+        if (visible && playerId) {
+          const pRes = await db.query(`
+            SELECT p.id, p.nomor_punggung, p.nama, p.posisi, p.fouls, p.points,
+                   t.sisi, t.nama as team_nama, t.singkatan as team_singkatan, t.warna as team_warna, t.logo_path as team_logo
+            FROM players p
+            JOIN teams t ON p.team_id = t.id
+            WHERE p.id = $1
+          `, [playerId]);
+          if (pRes.rows.length > 0) {
+            playerInfo = pRes.rows[0];
+          }
+        }
+
+        handleMutation(
+          matchId,
+          visible ? 'player_spotlight_on' : 'player_spotlight_off',
+          (state) => {
+            state.playerSpotlight = {
+              visible: Boolean(visible && playerInfo),
+              player: playerInfo
+            };
+            return state;
+          },
+          { playerId, visible },
+          cb
+        );
+      } catch (err) {
+        console.error('[PLAYER SPOTLIGHT ERROR]', err);
+        if (cb) cb({ error: 'Gagal mengubah spotlight pemain.' });
+      }
     });
 
     // 10. Undo Aksi Terakhir

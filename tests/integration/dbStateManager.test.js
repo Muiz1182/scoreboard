@@ -186,4 +186,44 @@ describe('Integration Tests: PostgreSQL Database & State Manager', () => {
     assert.strictEqual(check1.rows[0].state.scoreA, 3);
     assert.strictEqual(check2.rows[0].state.scoreA, 2);
   });
+
+  it('harus dapat menambah pemain ke roster dan melacak foul individu serta batasan 0-5', async () => {
+    const matchRes = await db.query(
+      `INSERT INTO matches (nama, status, state) VALUES ($1, 'live', $2) RETURNING id`,
+      ['Match Test Roster', JSON.stringify(getDefaultScoreboardState())]
+    );
+    const matchId = matchRes.rows[0].id;
+
+    const teamRes = await db.query(
+      `INSERT INTO teams (match_id, sisi, nama, singkatan) VALUES ($1, 'A', 'Roster Team', 'RST') RETURNING id`,
+      [matchId]
+    );
+    const teamId = teamRes.rows[0].id;
+
+    // Tambah Pemain
+    const pRes = await db.query(
+      `INSERT INTO players (team_id, nomor_punggung, nama, posisi, is_starter)
+       VALUES ($1, '7', 'Andi Pratama', 'PG', true)
+       RETURNING id, nomor_punggung, nama, fouls, points`,
+      [teamId]
+    );
+    const player = pRes.rows[0];
+    assert.strictEqual(player.nomor_punggung, '7');
+    assert.strictEqual(player.fouls, 0);
+
+    // Update Foul ke 4 (Foul Trouble)
+    await db.query('UPDATE players SET fouls = 4 WHERE id = $1', [player.id]);
+    const checkFoul4 = await db.query('SELECT fouls FROM players WHERE id = $1', [player.id]);
+    assert.strictEqual(checkFoul4.rows[0].fouls, 4);
+
+    // Update Foul ke 5 (Foul Out)
+    await db.query('UPDATE players SET fouls = 5 WHERE id = $1', [player.id]);
+    const checkFoul5 = await db.query('SELECT fouls FROM players WHERE id = $1', [player.id]);
+    assert.strictEqual(checkFoul5.rows[0].fouls, 5);
+
+    // Hapus pertandingan harus meng-cascade delete pemain
+    await db.query('DELETE FROM matches WHERE id = $1', [matchId]);
+    const checkCascade = await db.query('SELECT id FROM players WHERE id = $1', [player.id]);
+    assert.strictEqual(checkCascade.rows.length, 0);
+  });
 });

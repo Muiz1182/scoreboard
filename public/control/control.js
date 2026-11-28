@@ -123,12 +123,30 @@
 
     modalHistory: document.getElementById('modal-history'),
     historyContainer: document.getElementById('history-container'),
-    btnCloseHistoryModal: document.getElementById('btn-close-history-modal')
+    btnCloseHistoryModal: document.getElementById('btn-close-history-modal'),
+
+    // Roster Pemain
+    rosterListA: document.getElementById('roster-list-a'),
+    rosterListB: document.getElementById('roster-list-b'),
+    btnAddPlayerA: document.getElementById('btn-add-player-a'),
+    btnAddPlayerB: document.getElementById('btn-add-player-b'),
+    modalPlayer: document.getElementById('modal-player'),
+    modalPlayerTitle: document.getElementById('modal-player-title'),
+    formPlayer: document.getElementById('form-player'),
+    inputPlayerId: document.getElementById('input-player-id'),
+    inputPlayerTeamSisi: document.getElementById('input-player-team-sisi'),
+    inputPlayerNumber: document.getElementById('input-player-number'),
+    inputPlayerName: document.getElementById('input-player-name'),
+    inputPlayerPos: document.getElementById('input-player-pos'),
+    inputPlayerStarter: document.getElementById('input-player-starter'),
+    btnClosePlayerModal: document.getElementById('btn-close-player-modal'),
+    btnDeletePlayer: document.getElementById('btn-delete-player')
   };
 
   // State lokal
   let currentState = null;
   let currentTeams = [];
+  let currentPlayers = [];
   let clockState = { running: false, startedAt: null, remainingMs: 600000 };
   let shotClockState = { running: false, startedAt: null, remainingSeconds: 24, visible: true };
 
@@ -169,6 +187,7 @@
       els.inputSubtext.value = data.subText;
     }
     if (data.teams) renderTeams(data.teams);
+    if (data.players) renderRoster(data.players);
     if (data.state) renderState(data.state);
     if (data.history) renderHistory(data.history);
   });
@@ -180,6 +199,10 @@
 
   socket.on('teams:updated', (teams) => {
     renderTeams(teams);
+  });
+
+  socket.on('players:updated', (players) => {
+    renderRoster(players);
   });
 
   // Render Data Tim
@@ -221,9 +244,75 @@
     }
   }
 
+  // Render Roster Pemain & Foul Individu
+  function renderRoster(players) {
+    currentPlayers = players || [];
+    const playersA = currentPlayers.filter(p => p.sisi === 'A');
+    const playersB = currentPlayers.filter(p => p.sisi === 'B');
+
+    renderTeamRosterList(els.rosterListA, playersA, 'A');
+    renderTeamRosterList(els.rosterListB, playersB, 'B');
+  }
+
+  function renderTeamRosterList(containerEl, teamPlayers, sisi) {
+    if (!containerEl) return;
+    if (teamPlayers.length === 0) {
+      containerEl.innerHTML = '<div class="roster-empty">Belum ada pemain diinput. Klik "+ Tambah Pemain".</div>';
+      return;
+    }
+
+    const currentSpotlightId = (currentState && currentState.playerSpotlight && currentState.playerSpotlight.visible && currentState.playerSpotlight.player)
+      ? currentState.playerSpotlight.player.id
+      : null;
+
+    containerEl.innerHTML = teamPlayers.map(p => {
+      const fouls = Math.max(0, Math.min(5, p.fouls || 0));
+      const isFoulOut = fouls >= 5;
+      const isFoulTrouble = fouls === 4;
+      const isSpotlighted = currentSpotlightId === p.id;
+
+      let itemClass = 'roster-item';
+      if (isFoulOut) itemClass += ' danger';
+      else if (isFoulTrouble) itemClass += ' warning';
+
+      const starterMark = p.is_starter ? '★ ' : '';
+      const posText = p.posisi ? `(${p.posisi})` : '';
+
+      return `
+        <div class="${itemClass}" data-player-id="${p.id}">
+          <div class="player-num-pill" title="${p.is_starter ? 'Pemain Mula (Starter)' : 'Pemain Cadangan'}">
+            ${starterMark}#${p.nomor_punggung}
+          </div>
+          <div class="player-info-cell">
+            <span class="player-name-text">${p.nama} ${posText}</span>
+            <div class="foul-pills-row">
+              <span class="foul-step ${fouls >= 1 ? 'active' : ''}"></span>
+              <span class="foul-step ${fouls >= 2 ? 'active' : ''}"></span>
+              <span class="foul-step ${fouls >= 3 ? 'active' : ''}"></span>
+              <span class="foul-step ${fouls >= 4 ? 'active warning' : ''}"></span>
+              <span class="foul-step ${fouls >= 5 ? 'active danger' : ''}"></span>
+              <span class="player-sub-text" style="margin-left: 4px;">
+                ${isFoulOut ? '⛔ OUT' : (isFoulTrouble ? '⚠ 4F' : `${fouls}F`)} • ${p.points || 0}p
+              </span>
+            </div>
+          </div>
+          <div class="player-actions">
+            <button class="btn-pfoul btn-pfoul-add btn-player-foul-plus" data-id="${p.id}" title="Tambah 1 Foul (+F)">+F</button>
+            <button class="btn-pfoul btn-pfoul-minus btn-player-foul-minus" data-id="${p.id}" title="Kurangi 1 Foul (-F)">-F</button>
+            <button class="btn-pspotlight ${isSpotlighted ? 'active' : ''} btn-player-spotlight" data-id="${p.id}" title="${isSpotlighted ? 'Sembunyikan spotlight pemain' : 'Tayangkan spotlight pemain di siaran overlay'}">
+              ${isSpotlighted ? '🔴 Tayang' : '👁 Spotlight'}
+            </button>
+            <button class="btn-pedit btn-player-edit" data-id="${p.id}" title="Ubah data pemain">✎</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
   // Render State Scoreboard
   function renderState(state) {
     currentState = state;
+    renderRoster(currentPlayers);
 
     // Skor
     els.scoreTeamA.textContent = state.scoreA || 0;
@@ -417,6 +506,9 @@
     if (type === 'swap_sides') return 'Tukar Sisi Lapangan';
     if (type === 'reset_timeouts_fiba') return 'Reset Timeout Standar FIBA';
     if (type === 'intro_graphic') return 'Grafis Intro Pertandingan';
+    if (type.startsWith('player_foul_')) return `Foul Pemain (${type.replace('player_foul_', '')})`;
+    if (type.startsWith('player_score_')) return `Poin Pemain (${type.replace('player_score_', '')})`;
+    if (type.startsWith('player_spotlight_')) return `Spotlight Pemain (${type.replace('player_spotlight_', '') === 'on' ? 'Aktif' : 'Nonaktif'})`;
     if (type.startsWith('position_')) return `Pindah Posisi Scoreboard (${type.replace('position_', '') === 'bottom' ? 'Bawah' : 'Atas'})`;
     if (type === 'reset_match') return 'Reset Pertandingan';
     return type;
@@ -853,6 +945,155 @@
       alert('Gagal menghubungi server.');
     }
   });
+
+  // ==========================================
+  // ROSTER PEMAIN & INDIVIDUAL FOUL MANAGEMENT
+  // ==========================================
+  function setupRosterEventDelegation(listEl) {
+    if (!listEl) return;
+    listEl.addEventListener('click', (e) => {
+      const foulPlusBtn = e.target.closest('.btn-player-foul-plus');
+      if (foulPlusBtn) {
+        const playerId = foulPlusBtn.dataset.id;
+        socket.emit('action:player_foul', { matchId, playerId, delta: 1, syncTeam: true }, (res) => {
+          if (res && res.error) alert(res.error);
+        });
+        return;
+      }
+
+      const foulMinusBtn = e.target.closest('.btn-player-foul-minus');
+      if (foulMinusBtn) {
+        const playerId = foulMinusBtn.dataset.id;
+        socket.emit('action:player_foul', { matchId, playerId, delta: -1, syncTeam: false }, (res) => {
+          if (res && res.error) alert(res.error);
+        });
+        return;
+      }
+
+      const spotlightBtn = e.target.closest('.btn-player-spotlight');
+      if (spotlightBtn) {
+        const playerId = spotlightBtn.dataset.id;
+        const currentSpotlightId = (currentState && currentState.playerSpotlight && currentState.playerSpotlight.visible && currentState.playerSpotlight.player)
+          ? currentState.playerSpotlight.player.id
+          : null;
+        const nextVis = currentSpotlightId !== playerId;
+        socket.emit('action:player_spotlight', { matchId, playerId, visible: nextVis }, (res) => {
+          if (res && res.error) alert(res.error);
+        });
+        return;
+      }
+
+      const editBtn = e.target.closest('.btn-player-edit');
+      if (editBtn) {
+        const playerId = editBtn.dataset.id;
+        openPlayerModal('edit', playerId);
+        return;
+      }
+    });
+  }
+
+  setupRosterEventDelegation(els.rosterListA);
+  setupRosterEventDelegation(els.rosterListB);
+
+  function openPlayerModal(mode, idOrSisi) {
+    if (mode === 'add') {
+      const sisi = idOrSisi;
+      els.inputPlayerId.value = '';
+      els.inputPlayerTeamSisi.value = sisi;
+      els.modalPlayerTitle.textContent = `Tambah Pemain Baru (Tim ${sisi})`;
+      els.inputPlayerNumber.value = '';
+      els.inputPlayerName.value = '';
+      els.inputPlayerPos.value = '';
+      els.inputPlayerStarter.checked = false;
+      if (els.btnDeletePlayer) els.btnDeletePlayer.style.display = 'none';
+    } else {
+      const player = currentPlayers.find(p => p.id === idOrSisi);
+      if (!player) return;
+      els.inputPlayerId.value = player.id;
+      els.inputPlayerTeamSisi.value = player.sisi;
+      els.modalPlayerTitle.textContent = `Ubah Data Pemain #${player.nomor_punggung} (Tim ${player.sisi})`;
+      els.inputPlayerNumber.value = player.nomor_punggung;
+      els.inputPlayerName.value = player.nama;
+      els.inputPlayerPos.value = player.posisi || '';
+      els.inputPlayerStarter.checked = Boolean(player.is_starter);
+      if (els.btnDeletePlayer) els.btnDeletePlayer.style.display = 'inline-block';
+    }
+    els.modalPlayer.style.display = 'flex';
+  }
+
+  if (els.btnAddPlayerA) {
+    els.btnAddPlayerA.addEventListener('click', () => openPlayerModal('add', 'A'));
+  }
+  if (els.btnAddPlayerB) {
+    els.btnAddPlayerB.addEventListener('click', () => openPlayerModal('add', 'B'));
+  }
+  if (els.btnClosePlayerModal) {
+    els.btnClosePlayerModal.addEventListener('click', () => {
+      els.modalPlayer.style.display = 'none';
+    });
+  }
+
+  if (els.formPlayer) {
+    els.formPlayer.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const playerId = els.inputPlayerId.value;
+      const sisi = els.inputPlayerTeamSisi.value;
+      const nomor_punggung = els.inputPlayerNumber.value.trim();
+      const nama = els.inputPlayerName.value.trim();
+      const posisi = els.inputPlayerPos.value;
+      const is_starter = els.inputPlayerStarter.checked;
+
+      try {
+        let res;
+        if (playerId) {
+          res = await fetch(`/api/matches/${matchId}/players/${playerId}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ nomor_punggung, nama, posisi, is_starter })
+          });
+        } else {
+          res = await fetch(`/api/matches/${matchId}/teams/${sisi}/players`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ nomor_punggung, nama, posisi, is_starter })
+          });
+        }
+
+        if (res.ok) {
+          const data = await res.json();
+          if (data.players) renderRoster(data.players);
+          els.modalPlayer.style.display = 'none';
+        } else {
+          const err = await res.json();
+          alert(err.error || 'Gagal menyimpan data pemain.');
+        }
+      } catch (err) {
+        alert('Gagal menghubungi server.');
+      }
+    });
+  }
+
+  if (els.btnDeletePlayer) {
+    els.btnDeletePlayer.addEventListener('click', async () => {
+      const playerId = els.inputPlayerId.value;
+      if (!playerId) return;
+      if (!confirm('Hapus pemain ini dari daftar roster pertandingan secara permanen?')) return;
+
+      try {
+        const res = await fetch(`/api/matches/${matchId}/players/${playerId}`, { method: 'DELETE' });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.players) renderRoster(data.players);
+          els.modalPlayer.style.display = 'none';
+        } else {
+          const err = await res.json();
+          alert(err.error || 'Gagal menghapus pemain.');
+        }
+      } catch (err) {
+        alert('Gagal menghubungi server.');
+      }
+    });
+  }
 
   // ==========================================
   // HOTKEY KEYBOARD

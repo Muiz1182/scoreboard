@@ -77,7 +77,20 @@
     introLtAFallback: document.getElementById('intro-lt-a-fallback'),
     introLtBName: document.getElementById('intro-lt-b-name'),
     introLtBLogo: document.getElementById('intro-lt-b-logo'),
-    introLtBFallback: document.getElementById('intro-lt-b-fallback')
+    introLtBFallback: document.getElementById('intro-lt-b-fallback'),
+
+    // Spotlight Pemain (Individual Fouls & Stats)
+    spotlightBox: document.getElementById('player-spotlight-box'),
+    spotlightTeamBar: document.getElementById('spotlight-team-bar'),
+    spotlightTeamLogo: document.getElementById('spotlight-team-logo'),
+    spotlightTeamFallback: document.getElementById('spotlight-team-fallback'),
+    spotlightPlayerNumber: document.getElementById('spotlight-player-number'),
+    spotlightPlayerName: document.getElementById('spotlight-player-name'),
+    spotlightPlayerPos: document.getElementById('spotlight-player-pos'),
+    spotlightTeamName: document.getElementById('spotlight-team-name'),
+    spotlightFoulDots: document.getElementById('spotlight-foul-dots'),
+    spotlightFoulBadge: document.getElementById('spotlight-foul-badge'),
+    spotlightPlayerPoints: document.getElementById('spotlight-player-points')
   };
 
   let currentClockState = { running: false, startedAt: null, remainingMs: 600000 };
@@ -286,6 +299,72 @@
       } else {
         scoreboardRoot.classList.remove('is-hidden');
       }
+    }
+
+    // Spotlight Pemain (Individual Fouls & Stats)
+    if (state.playerSpotlight && state.playerSpotlight.visible && state.playerSpotlight.player) {
+      const pl = state.playerSpotlight.player;
+      if (els.spotlightBox) els.spotlightBox.classList.remove('is-hidden');
+      if (els.spotlightTeamBar) els.spotlightTeamBar.style.backgroundColor = pl.team_warna || '#dc2626';
+
+      if (pl.team_logo) {
+        if (els.spotlightTeamLogo) {
+          els.spotlightTeamLogo.src = pl.team_logo;
+          els.spotlightTeamLogo.style.display = 'block';
+        }
+        if (els.spotlightTeamFallback) els.spotlightTeamFallback.style.display = 'none';
+      } else {
+        if (els.spotlightTeamLogo) els.spotlightTeamLogo.style.display = 'none';
+        if (els.spotlightTeamFallback) {
+          els.spotlightTeamFallback.textContent = (pl.team_singkatan || pl.team_nama || 'T').substring(0, 3);
+          els.spotlightTeamFallback.style.display = 'flex';
+        }
+      }
+
+      if (els.spotlightPlayerNumber) els.spotlightPlayerNumber.textContent = pl.nomor_punggung;
+      if (els.spotlightPlayerName) els.spotlightPlayerName.textContent = pl.nama;
+      if (els.spotlightPlayerPos) {
+        if (pl.posisi) {
+          els.spotlightPlayerPos.textContent = pl.posisi;
+          els.spotlightPlayerPos.style.display = 'inline-block';
+        } else {
+          els.spotlightPlayerPos.style.display = 'none';
+        }
+      }
+      if (els.spotlightTeamName) els.spotlightTeamName.textContent = pl.team_nama || '';
+
+      const fouls = Math.max(0, Math.min(5, pl.fouls || 0));
+      if (els.spotlightFoulDots) {
+        const dots = els.spotlightFoulDots.querySelectorAll('.foul-dot');
+        dots.forEach((dot, idx) => {
+          const num = idx + 1;
+          dot.className = 'foul-dot';
+          if (num <= fouls) {
+            dot.classList.add('active');
+            if (fouls === 4) dot.classList.add('warning');
+            if (fouls >= 5) dot.classList.add('danger');
+          }
+        });
+      }
+
+      if (els.spotlightFoulBadge) {
+        els.spotlightFoulBadge.className = 'spotlight-foul-badge';
+        if (fouls >= 5) {
+          els.spotlightFoulBadge.textContent = 'FOUL OUT (5)';
+          els.spotlightFoulBadge.classList.add('danger');
+        } else if (fouls === 4) {
+          els.spotlightFoulBadge.textContent = '4 FOULS (FOUL TROUBLE)';
+          els.spotlightFoulBadge.classList.add('warning');
+        } else {
+          els.spotlightFoulBadge.textContent = `${fouls} FOULS`;
+        }
+      }
+
+      if (els.spotlightPlayerPoints) {
+        els.spotlightPlayerPoints.textContent = pl.points || 0;
+      }
+    } else {
+      if (els.spotlightBox) els.spotlightBox.classList.add('is-hidden');
     }
 
     if (state.visible === false && (!state.introGraphic || !state.introGraphic.visible)) {

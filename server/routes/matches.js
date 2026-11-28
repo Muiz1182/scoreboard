@@ -625,4 +625,146 @@ router.delete('/:id/teams/:sisi/logo', requireAuth, async (req, res) => {
   }
 });
 
+/**
+ * ============================================================
+ * ROSTER PEMAIN & STATISTIK INDIVIDU (CRUD & FOUL TRACKING)
+ * ============================================================
+ */
+
+// Helper untuk mengambil seluruh pemain di pertandingan
+async function getAllMatchPlayers(matchId) {
+  const res = await db.query(`
+    SELECT p.id, p.team_id, t.sisi, t.nama as team_nama, t.warna as team_warna, t.logo_path as team_logo,
+           p.nomor_punggung, p.nama, p.posisi, p.is_starter, p.fouls, p.points
+    FROM players p
+    JOIN teams t ON p.team_id = t.id
+    WHERE t.match_id = $1
+    ORDER BY t.sisi, p.is_starter DESC, p.nomor_punggung ASC
+  `, [matchId]);
+  return res.rows;
+}
+
+// GET /api/matches/:id/players
+router.get('/:id/players', async (req, res) => {
+  try {
+    const players = await getAllMatchPlayers(req.params.id);
+    res.json(players);
+  } catch (err) {
+    console.error('[GET PLAYERS ERROR]', err);
+    res.status(500).json({ error: 'Gagal mengambil data roster pemain.' });
+  }
+});
+
+// POST /api/matches/:id/teams/:sisi/players
+router.post('/:id/teams/:sisi/players', requireAuth, async (req, res) => {
+  const { id, sisi } = req.params;
+  const { nomor_punggung, nama, posisi, is_starter } = req.body;
+
+  if (!nomor_punggung || !nama) {
+    return res.status(400).json({ error: 'Nomor punggung dan nama pemain wajib diisi.' });
+  }
+
+  try {
+    const teamRes = await db.query('SELECT id FROM teams WHERE match_id = $1 AND sisi = $2', [id, sisi]);
+    if (teamRes.rows.length === 0) {
+      return res.status(404).json({ error: 'Tim tidak ditemukan.' });
+    }
+    const teamId = teamRes.rows[0].id;
+
+    const insertRes = await db.query(`
+      INSERT INTO players (team_id, nomor_punggung, nama, posisi, is_starter)
+      VALUES ($1, $2, $3, $4, $5)
+      RETURNING id, team_id, nomor_punggung, nama, posisi, is_starter, fouls, points
+    `, [teamId, String(nomor_punggung).trim(), String(nama).trim(), String(posisi || '').trim().toUpperCase(), Boolean(is_starter)]);
+
+    matchMemoryCache.delete(id);
+
+    const allPlayers = await getAllMatchPlayers(id);
+    const io = req.app.get('io');
+    if (io) {
+      io.to(`match:${id}`).emit('players:updated', allPlayers);
+    }
+
+    res.status(201).json({ player: insertRes.rows[0], players: allPlayers });
+  } catch (err) {
+    if (err.code === '23505') {
+      return res.status(400).json({ error: `Pemain dengan nomor punggung #${nomor_punggung} sudah ada di tim ini.` });
+    }
+    console.error('[ADD PLAYER ERROR]', err);
+    res.status(500).json({ error: 'Gagal menambahkan pemain.' });
+  }
+});
+
+// PUT /api/matches/:id/players/:playerId
+router.put('/:id/players/:playerId', requireAuth, async (req, res) => {
+  const { id, playerId } = req.params;
+  const { nomor_punggung, nama, posisi, is_starter, fouls, points } = req.body;
+
+  try {
+    const updateRes = await db.query(`
+      UPDATE players
+      SET nomor_punggung = COALESCE($1, nomor_punggung),
+          nama = COALESCE($2, nama),
+          posisi = COALESCE($3, posisi),
+          is_starter = COALESCE($4, is_starter),
+          fouls = COALESCE($5, fouls),
+          points = COALESCE($6, points)
+      WHERE id = $7
+      RETURNING id, team_id, nomor_punggung, nama, posisi, is_starter, fouls, points
+    `, [
+      nomor_punggung ? String(nomor_punggung).trim() : null,
+      nama ? String(nama).trim() : null,
+      posisi !== undefined ? String(posisi).trim().toUpperCase() : null,
+      is_starter !== undefined ? Boolean(is_starter) : null,
+      fouls !== undefined ? Math.max(0, Math.min(5, parseInt(fouls, 10))) : null,
+      points !== undefined ? Math.max(0, parseInt(points, 10)) : null,
+      playerId
+    ]);
+
+    if (updateRes.rows.length === 0) {
+      return res.status(404).json({ error: 'Pemain tidak ditemukan.' });
+    }
+
+    matchMemoryCache.delete(id);
+
+    const allPlayers = await getAllMatchPlayers(id);
+    const io = req.app.get('io');
+    if (io) {
+      io.to(`match:${id}`).emit('players:updated', allPlayers);
+    }
+
+    res.json({ player: updateRes.rows[0], players: allPlayers });
+  } catch (err) {
+    if (err.code === '23505') {
+      return res.status(400).json({ error: `Pemain dengan nomor punggung #${nomor_punggung} sudah terdaftar.` });
+    }
+    console.error('[UPDATE PLAYER ERROR]', err);
+    res.status(500).json({ error: 'Gagal memperbarui data pemain.' });
+  }
+});
+
+// DELETE /api/matches/:id/players/:playerId
+router.delete('/:id/players/:playerId', requireAuth, async (req, res) => {
+  const { id, playerId } = req.params;
+  try {
+    const delRes = await db.query('DELETE FROM players WHERE id = $1 RETURNING id', [playerId]);
+    if (delRes.rows.length === 0) {
+      return res.status(404).json({ error: 'Pemain tidak ditemukan.' });
+    }
+
+    matchMemoryCache.delete(id);
+
+    const allPlayers = await getAllMatchPlayers(id);
+    const io = req.app.get('io');
+    if (io) {
+      io.to(`match:${id}`).emit('players:updated', allPlayers);
+    }
+
+    res.json({ success: true, message: 'Pemain berhasil dihapus.', players: allPlayers });
+  } catch (err) {
+    console.error('[DELETE PLAYER ERROR]', err);
+    res.status(500).json({ error: 'Gagal menghapus pemain.' });
+  }
+});
+
 module.exports = router;

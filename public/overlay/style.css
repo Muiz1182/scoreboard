@@ -730,3 +730,233 @@ video.sponsor-media {
   border-left: 1px solid rgba(255, 255, 255, 0.1);
   white-space: nowrap;
 }
+
+/* ============================================================
+   5. SPOTLIGHT PEMAIN (INDIVIDUAL FOULS & STATS LOWER THIRD)
+   ============================================================ */
+.player-spotlight-box {
+  position: absolute;
+  bottom: 50px;
+  left: 80px;
+  height: 74px;
+  background: linear-gradient(90deg, rgba(15, 23, 42, 0.98), rgba(20, 24, 38, 0.96));
+  border: 1.5px solid rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.85);
+  z-index: 55;
+  transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.player-spotlight-box.is-hidden {
+  opacity: 0;
+  transform: translateY(30px) scale(0.96);
+  pointer-events: none;
+}
+
+.spotlight-team-bar {
+  width: 8px;
+  background: #dc2626;
+  flex-shrink: 0;
+}
+
+.spotlight-logo-box {
+  width: 54px;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  flex-shrink: 0;
+}
+
+.spotlight-logo-img {
+  max-width: 44px;
+  max-height: 44px;
+  object-fit: contain;
+}
+
+.spotlight-logo-fallback {
+  width: 44px;
+  height: 44px;
+  background: #0f172a;
+  color: #ffffff;
+  font-family: 'Montserrat', system-ui, sans-serif;
+  font-size: 18px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+}
+
+.spotlight-number-box {
+  background: #090d16;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Montserrat', system-ui, sans-serif;
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+  flex-shrink: 0;
+}
+
+.spotlight-hash {
+  font-size: 16px;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.4);
+  margin-right: 1px;
+}
+
+.spotlight-number {
+  font-size: 26px;
+  font-weight: 900;
+  color: #f59e0b;
+}
+
+.spotlight-details {
+  padding: 0 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 180px;
+}
+
+.spotlight-name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.spotlight-name {
+  font-family: 'Montserrat', system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 900;
+  color: #ffffff;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+.spotlight-pos {
+  font-family: 'Montserrat', system-ui, sans-serif;
+  font-size: 10px;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.15);
+  color: #cbd5e1;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.spotlight-team-sub {
+  font-family: 'Montserrat', system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-top: 2px;
+  white-space: nowrap;
+}
+
+.spotlight-stats-box {
+  display: flex;
+  align-items: center;
+  padding: 0 18px;
+  gap: 16px;
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.spotlight-fouls-track {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.spotlight-fouls-label {
+  font-family: 'Montserrat', system-ui, sans-serif;
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #94a3b8;
+  letter-spacing: 0.8px;
+}
+
+.spotlight-foul-dots {
+  display: flex;
+  gap: 4px;
+}
+
+.spotlight-foul-dots .foul-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.3);
+  background: transparent;
+  transition: all 0.2s;
+}
+
+.spotlight-foul-dots .foul-dot.active {
+  background: #e2e8f0;
+  border-color: #ffffff;
+}
+
+.spotlight-foul-dots .foul-dot.warning {
+  background: #f59e0b;
+  border-color: #f59e0b;
+  box-shadow: 0 0 6px rgba(245, 158, 11, 0.7);
+}
+
+.spotlight-foul-dots .foul-dot.danger {
+  background: #ef4444;
+  border-color: #ef4444;
+  box-shadow: 0 0 6px rgba(239, 68, 68, 0.8);
+}
+
+.spotlight-foul-badge {
+  font-family: 'Montserrat', system-ui, sans-serif;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #94a3b8;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+.spotlight-foul-badge.warning {
+  color: #f59e0b;
+  font-weight: 900;
+}
+
+.spotlight-foul-badge.danger {
+  color: #ef4444;
+  font-weight: 900;
+  animation: pulse-bonus 0.8s infinite alternate;
+}
+
+.spotlight-points-track {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  background: rgba(255, 255, 255, 0.06);
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.spotlight-points-value {
+  font-family: 'Montserrat', system-ui, sans-serif;
+  font-size: 18px;
+  font-weight: 900;
+  color: #ffffff;
+}
+
+.spotlight-points-label {
+  font-family: 'Montserrat', system-ui, sans-serif;
+  font-size: 10px;
+  font-weight: 800;
+  color: #94a3b8;
+}
