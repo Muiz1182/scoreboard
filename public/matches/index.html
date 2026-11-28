@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Pertandingan - Basket Scoreboard Live</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800;900&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #070a12;
+      --surface: #0f1626;
+      --surface-elevated: #162035;
+      --surface-highlight: #1e2c49;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent-gold: #f59e0b;
+      --danger: #ef4444;
+      --danger-hover: #dc2626;
+      --success: #10b981;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --font-main: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-main);
+      min-height: 100vh;
+      padding: 24px 16px 60px;
+      -webkit-font-smoothing: antialiased;
+      background-image: 
+        radial-gradient(ellipse at 50% 0%, rgba(37, 99, 235, 0.08) 0%, transparent 60%),
+        radial-gradient(ellipse at 100% 50%, rgba(245, 158, 11, 0.04) 0%, transparent 40%);
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    /* HEADER */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.3);
+    }
+
+    .brand-text h1 {
+      font-size: 22px;
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: -0.4px;
+    }
+
+    .brand-text p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      border: 1px solid transparent;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #3b82f6, #1d4ed8);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+    }
+
+    .btn-primary:hover {
+      background: #2563eb;
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--surface-elevated);
+      color: #e2e8f0;
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-highlight);
+      color: #ffffff;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.12);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-danger:hover {
+      background: #dc2626;
+      color: #ffffff;
+    }
+
+    /* QUICK BANNER INFO */
+    .obs-quick-banner {
+      background: linear-gradient(135deg, rgba(22, 32, 53, 0.9), rgba(15, 22, 38, 0.9));
+      border: 1px solid rgba(59, 130, 246, 0.2);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .obs-banner-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .obs-banner-info span {
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+
+    /* MATCHES GRID */
+    .matches-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 20px;
+    }
+
+    .match-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.2s;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .match-card:hover {
+      border-color: rgba(59, 130, 246, 0.4);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .match-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 14px;
+    }
+
+    .match-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.3px;
+    }
+
+    .match-subtext-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-gold);
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-top: 4px;
+    }
+
+    .badge-live {
+      background: rgba(16, 185, 129, 0.15);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .badge-live::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 6px var(--success);
+    }
+
+    /* TEAMS SCORE PREVIEW */
+    .teams-scoreboard-preview {
+      background: linear-gradient(180deg, #090e18 0%, #060912 100%);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 14px 0 18px;
+    }
+
+    .team-preview-side {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      width: 36%;
+    }
+
+    .team-color-indicator {
+      width: 32px;
+      height: 6px;
+      border-radius: 3px;
+      margin-bottom: 6px;
+    }
+
+    .team-short-label {
+      font-size: 16px;
+      font-weight: 900;
+      color: #ffffff;
+      font-family: var(--font-mono);
+    }
+
+    .team-full-name {
+      font-size: 11px;
+      color: var(--text-dim);
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+      margin-top: 2px;
+    }
+
+    .score-preview-box {
+      font-size: 26px;
+      font-weight: 900;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--accent-gold);
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: var(--radius-sm);
+    }
+
+    /* CARD ACTIONS */
+    .card-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .card-actions-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 6px;
+    }
+
+    .card-actions .btn {
+      font-size: 12px;
+      min-height: 40px;
+    }
+
+    /* EMPTY STATE */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      background: var(--surface);
+      border: 1px dashed rgba(255, 255, 255, 0.15);
+      border-radius: var(--radius-lg);
+    }
+
+    .empty-state h3 {
+      font-size: 20px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    .empty-state p {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+      max-width: 400px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      width: 100%;
+      max-width: 580px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.8);
+      animation: modal-pop 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    @keyframes modal-pop {
+      0% { opacity: 0; transform: scale(0.96) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-title {
+      font-size: 20px;
+      font-weight: 900;
+      color: #ffffff;
+      margin-bottom: 18px;
+      letter-spacing: -0.3px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .team-input-section {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .team-input-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .form-control {
+      width: 100%;
+      height: 42px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #090e18;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    .form-control:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25);
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #10b981;
+      color: #ffffff;
+      padding: 12px 20px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      display: none;
+      z-index: 200;
+      animation: toast-in 0.2s ease;
+    }
+
+    @keyframes toast-in {
+      from { transform: translateY(10px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    @media (max-width: 600px) {
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .header-actions {
+        width: 100%;
+      }
+      .header-actions .btn {
+        flex: 1;
+      }
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .matches-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-icon">🏀</div>
+        <div class="brand-text">
+          <h1>Basket Scoreboard Live</h1>
+          <p>Dashboard Manajemen Pertandingan & Overlay OBS</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <a href="/setup" class="btn btn-secondary">Panduan OBS Studio</a>
+        <button id="btn-open-create" class="btn btn-primary">+ Buat Pertandingan</button>
+        <button id="btn-logout" class="btn btn-secondary" title="Keluar dari sesi admin">Keluar</button>
+      </div>
+    </header>
+
+    <div class="obs-quick-banner">
+      <div class="obs-banner-info">
+        <span style="font-size: 18px;">📺</span>
+        <span>Pasang overlay di OBS Studio sebagai <strong>Browser Source</strong> resolusi <strong>1920x1080</strong> latar transparan.</span>
+      </div>
+      <a href="/setup" class="btn btn-secondary" style="min-height: 36px; font-size: 12px;">Buka Setup Otomatis</a>
+    </div>
+
+    <main>
+      <div id="matches-container" class="matches-grid">
+        <div class="empty-state">
+          <p>Memuat data pertandingan...</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal Buat Pertandingan -->
+  <div id="create-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <h2 class="modal-title">Buat Pertandingan Baru</h2>
+      <form id="create-match-form">
+        <div class="form-group">
+          <label for="match-name">Nama Pertandingan / Turnamen</label>
+          <input type="text" id="match-name" class="form-control" required placeholder="Contoh: TRI DHARMA CUP 2026">
+        </div>
+
+        <div class="form-group">
+          <label for="match-subtext">Teks Pita Bawah / Babak (Opsional)</label>
+          <input type="text" id="match-subtext" class="form-control" placeholder="Contoh: FINAL • PROBOLINGGO, BABAK PENYISIHAN (Default: nama turnamen)">
+        </div>
+
+        <div class="grid-2">
+          <!-- Tim A -->
+          <div class="team-input-section">
+            <div class="team-input-title">Tim Tuan Rumah (Tim A)</div>
+            <div class="form-group">
+              <label>Nama Tim</label>
+              <input type="text" id="team-a-name" class="form-control" required placeholder="SMPN 9 Probolinggo">
+            </div>
+            <div class="form-group">
+              <label>Singkatan (3-5 Huruf)</label>
+              <input type="text" id="team-a-short" class="form-control" maxlength="5" required placeholder="SMP9">
+            </div>
+            <div class="form-group">
+              <label>Warna Tim</label>
+              <input type="color" id="team-a-color" value="#dc2626" style="height: 38px; width: 100%; cursor: pointer; border-radius: var(--radius-sm); border: 1px solid var(--border);">
+            </div>
+          </div>
+
+          <!-- Tim B -->
+          <div class="team-input-section">
+            <div class="team-input-title">Tim Tamu (Tim B)</div>
+            <div class="form-group">
+              <label>Nama Tim</label>
+              <input type="text" id="team-b-name" class="form-control" required placeholder="Dinas Pendidikan">
+            </div>
+            <div class="form-group">
+              <label>Singkatan (3-5 Huruf)</label>
+              <input type="text" id="team-b-short" class="form-control" maxlength="5" required placeholder="DINAS">
+            </div>
+            <div class="form-group">
+              <label>Warna Tim</label>
+              <input type="color" id="team-b-color" value="#2563eb" style="height: 38px; width: 100%; cursor: pointer; border-radius: var(--radius-sm); border: 1px solid var(--border);">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="period-duration">Durasi Per Periode (Menit)</label>
+          <select id="period-duration" class="form-control">
+            <option value="10" selected>10 Menit (Standar FIBA / Sekolah)</option>
+            <option value="12">12 Menit (Standar NBA / Profesional)</option>
+            <option value="8">8 Menit (Kelompok Umur / Junior)</option>
+            <option value="5">5 Menit (Eksibisi Singkat)</option>
+          </select>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="btn-cancel-create" class="btn btn-secondary">Batal</button>
+          <button type="submit" id="btn-submit-create" class="btn btn-primary">Simpan & Mulai</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">URL berhasil disalin!</div>
+
+  <script>
+    const matchesContainer = document.getElementById('matches-container');
+    const createModal = document.getElementById('create-modal');
+    const btnOpenCreate = document.getElementById('btn-open-create');
+    const btnCancelCreate = document.getElementById('btn-cancel-create');
+    const createMatchForm = document.getElementById('create-match-form');
+    const toast = document.getElementById('toast');
+    const btnLogout = document.getElementById('btn-logout');
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.style.display = 'block';
+      setTimeout(() => { toast.style.display = 'none'; }, 2500);
+    }
+
+    async function loadMatches() {
+      try {
+        const res = await fetch('/api/matches');
+        if (res.status === 401) {
+          window.location.href = '/login?redirect=/matches';
+          return;
+        }
+        const matches = await res.json();
+        renderMatches(matches);
+      } catch (err) {
+        matchesContainer.innerHTML = `
+          <div class="empty-state">
+            <h3>Gagal memuat pertandingan</h3>
+            <p>Periksa koneksi server lalu coba lagi.</p>
+            <button class="btn btn-primary" onclick="loadMatches()">Coba Lagi</button>
+          </div>
+        `;
+      }
+    }
+
+    function renderMatches(matches) {
+      if (!Array.isArray(matches) || matches.length === 0) {
+        matchesContainer.innerHTML = `
+          <div class="empty-state">
+            <h3>Belum Ada Pertandingan</h3>
+            <p>Buat pertandingan pertama untuk mulai menampilkan scoreboard di OBS.</p>
+            <button class="btn btn-primary" onclick="openCreateModal()">+ Buat Pertandingan Sekarang</button>
+          </div>
+        `;
+        return;
+      }
+
+      matchesContainer.innerHTML = matches.map((m) => {
+        const teamA = (m.teams && m.teams.find(t => t.sisi === 'A')) || { nama: 'Tim A', singkatan: 'TMA', warna: '#dc2626' };
+        const teamB = (m.teams && m.teams.find(t => t.sisi === 'B')) || { nama: 'Tim B', singkatan: 'TMB', warna: '#2563eb' };
+        const state = m.state || {};
+        const scoreA = state.scoreA || 0;
+        const scoreB = state.scoreB || 0;
+        const overlayUrl = `${window.location.origin}/overlay/${m.id}`;
+        const subText = m.sub_text || m.nama || 'REGULER';
+
+        return `
+          <div class="match-card">
+            <div>
+              <div class="match-card-top">
+                <div>
+                  <div class="match-title">${m.nama}</div>
+                  <div class="match-subtext-badge">${subText}</div>
+                </div>
+                <div class="badge-live">LIVE</div>
+              </div>
+
+              <div class="teams-scoreboard-preview">
+                <div class="team-preview-side">
+                  <div class="team-color-indicator" style="background-color: ${teamA.warna}"></div>
+                  <div class="team-short-label">${teamA.singkatan}</div>
+                  <div class="team-full-name">${teamA.nama}</div>
+                </div>
+                <div class="score-preview-box">${scoreA} - ${scoreB}</div>
+                <div class="team-preview-side">
+                  <div class="team-color-indicator" style="background-color: ${teamB.warna}"></div>
+                  <div class="team-short-label">${teamB.singkatan}</div>
+                  <div class="team-full-name">${teamB.nama}</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card-actions">
+              <a href="/control/${m.id}" class="btn btn-primary" style="font-size: 14px; min-height: 44px;">Buka Panel Kontrol</a>
+              <div class="card-actions-row">
+                <button class="btn btn-secondary" onclick="copyOverlayUrl('${overlayUrl}')" title="Salin URL Browser Source OBS">Salin Link OBS</button>
+                <a href="/overlay/${m.id}" target="_blank" class="btn btn-secondary" title="Pratinjau overlay di tab baru">Pratinjau</a>
+                <button class="btn btn-danger" onclick="deleteMatch('${m.id}', '${m.nama.replace(/'/g, "\\'")}')" title="Hapus pertandingan">Hapus</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openCreateModal() {
+      createModal.style.display = 'flex';
+      document.getElementById('match-name').focus();
+    }
+
+    btnOpenCreate.addEventListener('click', openCreateModal);
+    btnCancelCreate.addEventListener('click', () => {
+      createModal.style.display = 'none';
+    });
+
+    createMatchForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btnSubmit = document.getElementById('btn-submit-create');
+      btnSubmit.disabled = true;
+      btnSubmit.textContent = 'Menyimpan...';
+
+      const payload = {
+        nama: document.getElementById('match-name').value,
+        subText: document.getElementById('match-subtext').value.trim(),
+        periodDurationMinutes: parseInt(document.getElementById('period-duration').value, 10),
+        teamA: {
+          nama: document.getElementById('team-a-name').value,
+          singkatan: document.getElementById('team-a-short').value,
+          warna: document.getElementById('team-a-color').value
+        },
+        teamB: {
+          nama: document.getElementById('team-b-name').value,
+          singkatan: document.getElementById('team-b-short').value,
+          warna: document.getElementById('team-b-color').value
+        }
+      };
+
+      try {
+        const res = await fetch('/api/matches', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (res.ok) {
+          const newMatch = await res.json();
+          createModal.style.display = 'none';
+          createMatchForm.reset();
+          showToast('Pertandingan berhasil dibuat!');
+          loadMatches();
+        } else {
+          const err = await res.json();
+          alert('Gagal membuat pertandingan: ' + (err.error || 'Terjadi kesalahan'));
+        }
+      } catch (err) {
+        alert('Terjadi kesalahan jaringan.');
+      } finally {
+        btnSubmit.disabled = false;
+        btnSubmit.textContent = 'Simpan & Mulai';
+      }
+    });
+
+    function copyOverlayUrl(url) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => {
+          showToast('URL Overlay OBS berhasil disalin!');
+        }).catch(() => fallbackCopy(url));
+      } else {
+        fallbackCopy(url);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('URL Overlay OBS berhasil disalin!');
+      } catch (e) {
+        prompt('Salin URL ini secara manual untuk OBS:', text);
+      }
+      document.body.removeChild(ta);
+    }
+
+    async function deleteMatch(id, nama) {
+      if (!confirm(`Hapus pertandingan "${nama}"? Semua riwayat skor akan dihapus permanen.`)) {
+        return;
+      }
+      try {
+        const res = await fetch(`/api/matches/${id}`, { method: 'DELETE' });
+        if (res.ok) {
+          showToast('Pertandingan dihapus.');
+          loadMatches();
+        } else {
+          alert('Gagal menghapus pertandingan.');
+        }
+      } catch (err) {
+        alert('Terjadi kesalahan jaringan.');
+      }
+    }
+
+    btnLogout.addEventListener('click', async () => {
+      try {
+        await fetch('/api/auth/logout', { method: 'POST' });
+        window.location.href = '/login';
+      } catch (err) {
+        window.location.href = '/login';
+      }
+    });
+
+    loadMatches();
+  </script>
+</body>
+</html>

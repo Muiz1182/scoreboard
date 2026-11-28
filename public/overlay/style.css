@@ -1,0 +1,384 @@
+/* ============================================================
+   BASKET SCOREBOARD LIVE - DBL LIVE BROADCAST REPLICA
+   Latar Belakang Transparan Penuh (1920x1080)
+   ============================================================ */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  background: transparent !important;
+  background-color: transparent !important;
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+/* Kanvas Utama 1920x1080 */
+.overlay-container {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  background: transparent;
+  pointer-events: none;
+  display: flex;
+  justify-content: center;
+  transition: transform 0.2s ease;
+  transform-origin: top center;
+}
+
+.overlay-container.pos-top {
+  align-items: flex-start;
+  padding-top: 36px;
+}
+
+.overlay-container.pos-bottom {
+  align-items: flex-end;
+  padding-bottom: 40px;
+  transform-origin: bottom center;
+}
+
+/* ============================================================
+   WRAPPER UTAMA SCOREBOARD BROADCAST DBL
+   ============================================================ */
+.dbl-broadcast-wrapper {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.dbl-broadcast-wrapper.is-hidden {
+  opacity: 0;
+  transform: translateY(-40px);
+}
+
+.pos-bottom .dbl-broadcast-wrapper.is-hidden {
+  transform: translateY(40px);
+}
+
+/* ============================================================
+   1. KOTAK SPONSOR (KIRI TERPISAH) - DUKUNG VIDEO & GAMBAR
+   ============================================================ */
+.sponsor-card-box {
+  width: 145px;
+  height: 64px;
+  background: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 4px 8px;
+  flex-shrink: 0;
+}
+
+.sponsor-media {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+video.sponsor-media {
+  object-fit: contain;
+  background: transparent;
+}
+
+.sponsor-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.sponsor-fallback-text {
+  font-size: 15px;
+  font-weight: 900;
+  color: #1e3a8a;
+  letter-spacing: 1px;
+  font-style: italic;
+}
+
+/* ============================================================
+   2. BILAH UTAMA SCOREBOARD (TENGAH)
+   ============================================================ */
+.main-score-module {
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+/* --- BARIS ATAS: TIM A - SKOR - TIM B --- */
+.tier-top-row {
+  display: flex;
+  align-items: stretch;
+  height: 56px;
+  background: #990000; /* Warna Merah Khas DBL */
+}
+
+/* Sisi Tim */
+.team-side {
+  display: flex;
+  align-items: center;
+  min-width: 280px;
+  max-width: 320px;
+}
+
+.team-badge-box {
+  width: 56px;
+  height: 56px;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 4px;
+}
+
+.team-badge-img {
+  max-width: 48px;
+  max-height: 48px;
+  object-fit: contain;
+}
+
+.team-badge-fallback {
+  width: 42px;
+  height: 42px;
+  border-radius: 6px;
+  background: #e2e8f0;
+  color: #0f172a;
+  font-weight: 900;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #cbd5e1;
+}
+
+.team-name-container {
+  flex: 1;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.team-name-label {
+  font-size: 12px;
+  font-weight: 900;
+  color: #ffffff;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+
+/* Kotak Skor Putih Angka Hitam */
+.score-box-white {
+  width: 68px;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-left: 1px solid #e2e8f0;
+  border-right: 1px solid #e2e8f0;
+}
+
+.score-digits {
+  font-size: 38px;
+  font-weight: 900;
+  color: #000000;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  display: inline-block;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+/* Animasi Pop Skor */
+.score-bump {
+  animation: dbl-score-pop 0.3s ease-out;
+}
+
+@keyframes dbl-score-pop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.22); color: #dc2626; }
+  100% { transform: scale(1); }
+}
+
+/* --- BARIS BAWAH: FOULS - EVENT RIBBON - FOULS --- */
+.tier-bottom-row {
+  display: flex;
+  align-items: stretch;
+  height: 22px;
+  background: #fdfcf7; /* Warna Krem Bersih Khas DBL */
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.sub-foul-block {
+  min-width: 140px;
+  background: #fdfcf7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 900;
+  color: #000000;
+  letter-spacing: 0.5px;
+}
+
+.sub-foul-label {
+  color: #1f2937;
+  font-size: 10px;
+}
+
+.sub-foul-count {
+  font-size: 12px;
+  font-weight: 900;
+  color: #000000;
+}
+
+.sub-bonus-badge {
+  display: none;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 9px;
+  font-weight: 900;
+  padding: 1px 4px;
+  border-radius: 3px;
+  animation: pulse-bonus 1.2s infinite alternate;
+}
+
+.sub-bonus-badge.active {
+  display: inline-block;
+}
+
+@keyframes pulse-bonus {
+  from { opacity: 0.85; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1.06); }
+}
+
+/* Ribbon Tengah (FINAL • JAKARTA) */
+.sub-center-ribbon {
+  flex: 1;
+  background: #990000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+}
+
+.event-ribbon-text {
+  font-size: 11px;
+  font-weight: 900;
+  color: #ffffff;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* ============================================================
+   3. KOTAK CLOCK & PERIODE (KANAN TERPISAH)
+   ============================================================ */
+.clock-period-card-box {
+  height: 64px;
+  background: #990000;
+  border-radius: 8px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+/* Game Clock Digits */
+.game-clock-section {
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 82px;
+}
+
+.game-clock-digits {
+  font-size: 28px;
+  font-weight: 900;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: 0.5px;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+/* Period & Shot Clock Stack */
+.period-shot-section {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 0 10px;
+  background: rgba(0, 0, 0, 0.15);
+  border-left: 1px solid rgba(255, 255, 255, 0.15);
+  min-width: 44px;
+  gap: 2px;
+}
+
+.period-text {
+  font-size: 13px;
+  font-weight: 900;
+  color: #ffffff;
+  letter-spacing: 0.5px;
+  line-height: 1;
+}
+
+.shot-clock-text {
+  font-size: 15px;
+  font-weight: 900;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+/* Status Disconnect Pill */
+.connection-pill {
+  position: absolute;
+  top: 10px;
+  right: 20px;
+  background: rgba(0, 0, 0, 0.9);
+  color: #f87171;
+  border: 1px solid #ef4444;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+}
+
+.connection-pill .status-dot {
+  width: 8px;
+  height: 8px;
+  background-color: #ef4444;
+  border-radius: 50%;
+  animation: pulse-bonus 0.8s infinite alternate;
+}

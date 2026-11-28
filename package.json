@@ -1,0 +1,40 @@
+{
+  "name": "basket-scoreboard-live",
+  "version": "1.0.0",
+  "description": "Scoreboard basket real-time untuk overlay OBS Studio yang dikontrol operator dari device lain.",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "node --test --test-concurrency=1 tests/**/*.test.js"
+  },
+  "keywords": [
+    "basketball",
+    "scoreboard",
+    "obs",
+    "overlay",
+    "socket.io",
+    "broadcast"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "connect-pg-simple": "^10.0.0",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "express-session": "^1.18.1",
+    "helmet": "^8.0.0",
+    "multer": "^1.4.5-lts.1",
+    "obs-websocket-js": "^5.0.6",
+    "pg": "^8.13.1",
+    "qrcode-terminal": "^0.12.0",
+    "socket.io": "^4.8.4",
+    "uuid": "^11.0.5"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^25.19.0",
+    "socket.io-client": "^4.8.4"
+  }
+}

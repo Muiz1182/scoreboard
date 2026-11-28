@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Panel Kontrol Scoreboard - Basket Scoreboard Live</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800;900&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #070a12;
+      --surface: #0f1626;
+      --surface-elevated: #162035;
+      --surface-highlight: #1e2c49;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-focus: rgba(59, 130, 246, 0.5);
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent-gold: #f59e0b;
+      --accent-gold-hover: #d97706;
+      --danger: #ef4444;
+      --danger-hover: #dc2626;
+      --success: #10b981;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+      --font-main: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-main);
+      min-height: 100vh;
+      padding-bottom: 90px;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+      background-image: 
+        radial-gradient(ellipse at 50% 0%, rgba(37, 99, 235, 0.07) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 100%, rgba(245, 158, 11, 0.04) 0%, transparent 50%);
+    }
+
+    /* TOP APP BAR */
+    .app-bar {
+      background: rgba(11, 16, 28, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      gap: 12px;
+    }
+
+    .app-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .back-btn {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 12px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+
+    .back-btn:hover {
+      color: #ffffff;
+      background: var(--surface-highlight);
+    }
+
+    .match-heading {
+      font-size: 15px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 240px;
+    }
+
+    .header-pills-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .team-edit-btn {
+      background: var(--surface-elevated);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 7px 11px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s;
+    }
+
+    .team-edit-btn:hover {
+      background: var(--surface-highlight);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    .status-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-dim);
+      position: relative;
+    }
+
+    .status-dot.online {
+      background: var(--success);
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.6);
+    }
+
+    .status-dot.offline {
+      background: var(--danger);
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.6);
+    }
+
+    /* CONTAINER */
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 16px 14px;
+    }
+
+    /* CONSOLE SUBTEXT STRIP (PITA BAWAH OVERLAY) */
+    .console-subtext-strip {
+      background: linear-gradient(135deg, rgba(22, 32, 53, 0.95), rgba(15, 22, 38, 0.95));
+      border: 1px solid rgba(245, 158, 11, 0.2);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+    }
+
+    .subtext-strip-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--accent-gold);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+
+    .console-subtext-field {
+      flex: 1;
+      min-width: 200px;
+      height: 42px;
+      background: #090d16;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-sm);
+      color: #ffffff;
+      padding: 0 14px;
+      font-size: 13px;
+      font-weight: 700;
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    .console-subtext-field:focus {
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25);
+    }
+
+    .btn-subtext-apply {
+      height: 42px;
+      padding: 0 16px;
+      background: linear-gradient(180deg, #3b82f6, #1d4ed8);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
+    }
+
+    .btn-subtext-apply:active {
+      transform: scale(0.97);
+    }
+
+    .subtext-status-msg {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--success);
+      display: none;
+    }
+
+    /* GRID UTAMA */
+    .scoreboard-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 900px) {
+      .scoreboard-grid {
+        grid-template-columns: 1.05fr 0.9fr 1.05fr;
+        align-items: start;
+      }
+    }
+
+    /* TEAM CARDS */
+    .team-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      transition: border-color 0.2s;
+    }
+
+    .team-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+    }
+
+    #card-team-a::before {
+      background: linear-gradient(90deg, #dc2626, #ef4444);
+    }
+
+    #card-team-b::before {
+      background: linear-gradient(90deg, #2563eb, #3b82f6);
+    }
+
+    .team-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .team-identity {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .team-logo-preview {
+      width: 46px;
+      height: 46px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-elevated);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 14px;
+      color: #ffffff;
+      overflow: hidden;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.4);
+    }
+
+    .team-logo-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .team-text-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .team-name-display {
+      font-size: 17px;
+      font-weight: 800;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      letter-spacing: -0.3px;
+    }
+
+    .team-short-display {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-dim);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    /* SCORE DISPLAY */
+    .score-display-box {
+      background: linear-gradient(180deg, #090e18 0%, #060912 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius-md);
+      padding: 14px 10px;
+      text-align: center;
+      margin-bottom: 14px;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6);
+    }
+
+    .big-score {
+      font-size: clamp(54px, 11vw, 76px);
+      font-weight: 900;
+      line-height: 1;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+      letter-spacing: -2px;
+      text-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+    }
+
+    /* SCORE BUTTONS GRID */
+    .score-buttons-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .btn-score {
+      min-height: 52px;
+      border-radius: var(--radius-sm);
+      font-size: 19px;
+      font-weight: 800;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.12s ease;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .btn-score:active {
+      transform: scale(0.93);
+    }
+
+    #card-team-a .btn-score-add {
+      background: linear-gradient(180deg, #dc2626, #b91c1c);
+      color: #ffffff;
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+
+    #card-team-b .btn-score-add {
+      background: linear-gradient(180deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      border-color: rgba(59, 130, 246, 0.4);
+    }
+
+    .btn-score-minus {
+      background: var(--surface-elevated);
+      color: #cbd5e1;
+      font-size: 16px;
+    }
+
+    .btn-score-minus:hover {
+      background: var(--surface-highlight);
+      color: #ffffff;
+    }
+
+    /* FOUL & TIMEOUT CONTROLS */
+    .team-sub-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      background: #090e18;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+    }
+
+    .sub-control-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: var(--surface);
+      padding: 10px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .sub-control-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-dim);
+      letter-spacing: 0.6px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      text-transform: uppercase;
+    }
+
+    .bonus-tag {
+      background: #dc2626;
+      color: #ffffff;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      display: none;
+      box-shadow: 0 0 10px rgba(220, 38, 38, 0.5);
+    }
+
+    .bonus-tag.active {
+      display: inline-block;
+      animation: pulse-bonus 1.8s infinite;
+    }
+
+    @keyframes pulse-bonus {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.85; transform: scale(1.05); }
+    }
+
+    .sub-control-action {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sub-value-number {
+      font-size: 22px;
+      font-weight: 900;
+      font-family: var(--font-mono);
+      min-width: 28px;
+      text-align: center;
+      color: #ffffff;
+    }
+
+    .btn-tiny {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-elevated);
+      color: #ffffff;
+      border: 1px solid var(--border);
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.12s;
+    }
+
+    .btn-tiny:active {
+      transform: scale(0.92);
+      background: var(--surface-highlight);
+    }
+
+    /* CENTER PANEL (GAME CLOCK, SHOT CLOCK, PERIOD, POSSESSION) */
+    .center-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* CLOCK CARD */
+    .clock-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 16px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .clock-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #f59e0b, #fbbf24);
+    }
+
+    .clock-card-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-dim);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .game-clock-readout {
+      font-size: clamp(48px, 10vw, 56px);
+      font-weight: 900;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: #fbbf24;
+      letter-spacing: 1px;
+      line-height: 1.05;
+      margin-bottom: 14px;
+      text-shadow: 0 0 20px rgba(245, 158, 11, 0.3);
+    }
+
+    .btn-clock-toggle {
+      width: 100%;
+      min-height: 54px;
+      border-radius: var(--radius-md);
+      font-size: 16px;
+      font-weight: 800;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: all 0.15s;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+    }
+
+    .btn-clock-toggle.running {
+      background: linear-gradient(180deg, #dc2626, #b91c1c);
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(220, 38, 38, 0.4);
+    }
+
+    .btn-clock-toggle.paused {
+      background: linear-gradient(180deg, #10b981, #059669);
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.4);
+    }
+
+    .btn-clock-toggle:active {
+      transform: scale(0.97);
+    }
+
+    .clock-actions-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn-clock-sub {
+      flex: 1;
+      min-height: 44px;
+      background: var(--surface-elevated);
+      color: #cbd5e1;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+
+    .btn-clock-sub:hover {
+      background: var(--surface-highlight);
+      color: #ffffff;
+    }
+
+    .btn-clock-sub:active {
+      transform: scale(0.96);
+    }
+
+    /* SHOT CLOCK CARD */
+    .shot-clock-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .shot-clock-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: #ef4444;
+    }
+
+    .shot-clock-readout {
+      font-size: clamp(38px, 8vw, 44px);
+      font-weight: 900;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: #ef4444;
+      line-height: 1;
+      margin-bottom: 12px;
+      text-shadow: 0 0 16px rgba(239, 68, 68, 0.4);
+    }
+
+    .shot-clock-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .btn-shot {
+      min-height: 46px;
+      background: linear-gradient(180deg, #991b1b, #7f1d1d);
+      color: #fee2e2;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-shot:active {
+      transform: scale(0.95);
+    }
+
+    /* PERIOD & POSSESSION CARD */
+    .period-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .period-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .period-display {
+      font-size: 22px;
+      font-weight: 900;
+      font-family: var(--font-mono);
+      color: #38bdf8;
+      background: #090e18;
+      padding: 4px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+    }
+
+    .period-btn-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .possession-group {
+      display: flex;
+      flex-direction: column;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .possession-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .btn-pos {
+      min-height: 44px;
+      background: var(--surface-elevated);
+      color: var(--text-dim);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-pos.active {
+      background: linear-gradient(180deg, #10b981, #059669);
+      color: #ffffff;
+      border-color: rgba(16, 185, 129, 0.5);
+      box-shadow: 0 2px 10px rgba(16, 185, 129, 0.3);
+    }
+
+    /* BOTTOM TOOLBAR / QUICK ACTIONS */
+    .bottom-bar {
+      margin-top: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .quick-actions-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-action-main {
+      min-height: 46px;
+      padding: 0 16px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: #e2e8f0;
+      transition: all 0.15s;
+    }
+
+    .btn-action-main:hover {
+      background: var(--surface-highlight);
+      color: #ffffff;
+    }
+
+    .btn-undo {
+      background: linear-gradient(180deg, #f59e0b, #d97706);
+      color: #0b0f19;
+      border: none;
+      font-weight: 800;
+      box-shadow: 0 2px 10px rgba(245, 158, 11, 0.3);
+    }
+
+    .btn-undo:hover {
+      background: #f59e0b;
+      color: #000000;
+    }
+
+    .btn-undo:active {
+      transform: scale(0.95);
+    }
+
+    .btn-visibility.hidden-mode {
+      background: #dc2626;
+      color: #ffffff;
+      border-color: #ef4444;
+    }
+
+    .select-theme {
+      height: 46px;
+      background: var(--surface-elevated);
+      color: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0 12px;
+      font-size: 13px;
+      font-weight: 700;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .btn-reset-match {
+      background: rgba(239, 68, 68, 0.12);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-reset-match:hover {
+      background: #dc2626;
+      color: #ffffff;
+    }
+
+    /* HOTKEYS BAR */
+    .hotkey-banner {
+      margin-top: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      font-size: 12px;
+      color: var(--text-dim);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .hotkey-item kbd {
+      background: var(--surface-elevated);
+      color: #f8fafc;
+      padding: 3px 7px;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 11px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      margin-right: 4px;
+    }
+
+    /* MODALS */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8);
+      animation: modal-pop 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes modal-pop {
+      0% { opacity: 0; transform: scale(0.96) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 12px;
+      letter-spacing: -0.3px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .form-control {
+      width: 100%;
+      height: 44px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #090e18;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    .form-control:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25);
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .history-list {
+      max-height: 320px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .history-item {
+      background: var(--surface-elevated);
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      border: 1px solid var(--border);
+    }
+
+    .history-item-action {
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .history-item-time {
+      font-size: 11px;
+      font-family: var(--font-mono);
+      color: var(--text-dim);
+    }
+
+    /* RESPONSIVE MOBILE TWEAKS */
+    @media (max-width: 768px) {
+      .app-bar {
+        padding: 8px 12px;
+      }
+      .match-heading {
+        max-width: 140px;
+        font-size: 14px;
+      }
+      .header-pills-row .team-edit-btn {
+        padding: 5px 8px;
+        font-size: 11px;
+      }
+      .container {
+        padding: 12px 10px;
+      }
+      .score-buttons-grid {
+        gap: 6px;
+      }
+      .btn-score {
+        min-height: 50px;
+        font-size: 18px;
+      }
+      .btn-tiny {
+        width: 42px;
+        height: 42px;
+      }
+      .bottom-bar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .quick-actions-left {
+        width: 100%;
+        justify-content: stretch;
+      }
+      .quick-actions-left .btn-action-main,
+      .quick-actions-left .select-theme {
+        flex: 1 1 calc(50% - 6px);
+      }
+      .btn-reset-match {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header Bar -->
+  <header class="app-bar">
+    <div class="app-title-group">
+      <a href="/matches" class="back-btn">← Daftar</a>
+      <div id="match-heading" class="match-heading">Memuat Pertandingan...</div>
+      <div class="header-pills-row">
+        <button id="btn-open-sponsor" class="team-edit-btn" style="color: #38bdf8;" title="Unggah video atau gambar sponsor">Sponsor</button>
+        <button id="btn-open-subtext" class="team-edit-btn" style="color: #f59e0b;" title="Ubah teks babak">Teks Babak</button>
+      </div>
+    </div>
+    <div class="status-group">
+      <div id="socket-status" class="status-badge" title="Status koneksi ke server real-time">
+        <span class="status-dot online"></span>
+        <span id="socket-status-text">Terhubung</span>
+      </div>
+      <a href="/setup" target="_blank" class="back-btn" style="background: #2563eb; color: #ffffff; border-color: #3b82f6;" title="Pengaturan Browser Source OBS">OBS</a>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- BAR PENGATURAN TEKS PITA BAWAH (LANGSUNG DARI CONSOLE) -->
+    <div class="console-subtext-strip">
+      <div class="subtext-strip-label">
+        <span>🏷️</span>
+        <span>Pita Bawah:</span>
+      </div>
+      <input type="text" id="console-subtext-input" class="console-subtext-field" placeholder="Contoh: FINAL • PROBOLINGGO, BABAK PENYISIHAN, dsb.">
+      <button id="btn-save-subtext-quick" class="btn-subtext-apply">Terapkan ke Overlay</button>
+      <span id="subtext-status-feedback" class="subtext-status-msg"></span>
+    </div>
+
+    <div class="scoreboard-grid">
+
+      <!-- KARTU TIM A -->
+      <section class="team-card" id="card-team-a">
+        <div class="team-card-header">
+          <div class="team-identity">
+            <div class="team-logo-preview" id="logo-preview-a" title="Klik untuk unggah logo Tim A">
+              <span id="logo-fallback-a">A</span>
+              <img id="logo-img-a" src="" alt="Logo Tim A" style="display: none;">
+            </div>
+            <div class="team-text-info">
+              <span id="name-team-a" class="team-name-display">TIM A</span>
+              <span id="short-team-a" class="team-short-display">TMA</span>
+            </div>
+          </div>
+          <button class="team-edit-btn" id="btn-edit-team-a">Ubah Tim</button>
+        </div>
+
+        <div class="score-display-box">
+          <div id="score-team-a" class="big-score">0</div>
+        </div>
+
+        <div class="score-buttons-grid">
+          <button class="btn-score btn-score-add" id="btn-a-plus1" title="Hotkey: 1">+1</button>
+          <button class="btn-score btn-score-add" id="btn-a-plus2" title="Hotkey: 2">+2</button>
+          <button class="btn-score btn-score-add" id="btn-a-plus3" title="Hotkey: 3">+3</button>
+          <button class="btn-score btn-score-minus" id="btn-a-minus1">-1</button>
+        </div>
+
+        <div class="team-sub-controls">
+          <div class="sub-control-block">
+            <div class="sub-control-label">
+              <span>FOUL TIM</span>
+              <span id="bonus-tag-a" class="bonus-tag">BONUS</span>
+            </div>
+            <div class="sub-control-action">
+              <button class="btn-tiny" id="btn-foul-a-minus">-</button>
+              <span id="foul-team-a" class="sub-value-number">0</span>
+              <button class="btn-tiny" id="btn-foul-a-plus">+</button>
+            </div>
+          </div>
+
+          <div class="sub-control-block">
+            <div class="sub-control-label">TIMEOUT SISA</div>
+            <div class="sub-control-action">
+              <button class="btn-tiny" id="btn-to-a-minus">-</button>
+              <span id="to-team-a" class="sub-value-number">5</span>
+              <button class="btn-tiny" id="btn-to-a-plus">+</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL TENGAH (CLOCK, SHOT CLOCK, PERIOD, POSSESSION) -->
+      <section class="center-panel">
+        
+        <!-- Game Clock Card -->
+        <div class="clock-card">
+          <div class="clock-card-label">Waktu Pertandingan</div>
+          <div id="game-clock-display" class="game-clock-readout">10:00</div>
+          <button id="btn-clock-toggle" class="btn-clock-toggle paused" title="Hotkey: Spasi">
+            <span id="clock-toggle-icon">▶</span>
+            <span id="clock-toggle-text">Mulai Clock (Spasi)</span>
+          </button>
+          <div class="clock-actions-row">
+            <button id="btn-clock-set" class="btn-clock-sub">Atur Waktu</button>
+            <button id="btn-clock-reset" class="btn-clock-sub">Reset Periode</button>
+          </div>
+        </div>
+
+        <!-- Shot Clock Card -->
+        <div class="shot-clock-card">
+          <div class="clock-card-label">Shot Clock</div>
+          <div id="shot-clock-display" class="shot-clock-readout">24</div>
+          <div class="shot-clock-btn-row">
+            <button id="btn-shot-24" class="btn-shot">Reset 24s</button>
+            <button id="btn-shot-14" class="btn-shot">Reset 14s</button>
+          </div>
+          <div class="clock-actions-row">
+            <button id="btn-shot-toggle" class="btn-clock-sub">Start / Stop</button>
+            <button id="btn-shot-vis" class="btn-clock-sub">Tampil / Sembunyi</button>
+          </div>
+        </div>
+
+        <!-- Periode & Possession -->
+        <div class="period-card">
+          <div class="period-header">
+            <div class="clock-card-label">Periode</div>
+            <div id="period-display" class="period-display">Q1</div>
+          </div>
+          <div class="period-btn-group">
+            <button id="btn-period-prev" class="btn-clock-sub">◀ Prev</button>
+            <button id="btn-period-next" class="btn-clock-sub" style="background: #2563eb; color: #ffffff; border-color: #3b82f6;">Next Period ▶</button>
+          </div>
+
+          <div class="possession-group">
+            <div class="clock-card-label">Bola Untuk (Possession)</div>
+            <div class="possession-buttons">
+              <button id="btn-pos-a" class="btn-pos">◀ Tim A</button>
+              <button id="btn-pos-none" class="btn-pos active">Netral</button>
+              <button id="btn-pos-b" class="btn-pos">Tim B ▶</button>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- KARTU TIM B -->
+      <section class="team-card" id="card-team-b">
+        <div class="team-card-header">
+          <div class="team-identity">
+            <div class="team-logo-preview" id="logo-preview-b" title="Klik untuk unggah logo Tim B">
+              <span id="logo-fallback-b">B</span>
+              <img id="logo-img-b" src="" alt="Logo Tim B" style="display: none;">
+            </div>
+            <div class="team-text-info">
+              <span id="name-team-b" class="team-name-display">TIM B</span>
+              <span id="short-team-b" class="team-short-display">TMB</span>
+            </div>
+          </div>
+          <button class="team-edit-btn" id="btn-edit-team-b">Ubah Tim</button>
+        </div>
+
+        <div class="score-display-box">
+          <div id="score-team-b" class="big-score">0</div>
+        </div>
+
+        <div class="score-buttons-grid">
+          <button class="btn-score btn-score-add" id="btn-b-plus1" title="Hotkey: Shift+1">+1</button>
+          <button class="btn-score btn-score-add" id="btn-b-plus2" title="Hotkey: Shift+2">+2</button>
+          <button class="btn-score btn-score-add" id="btn-b-plus3" title="Hotkey: Shift+3">+3</button>
+          <button class="btn-score btn-score-minus" id="btn-b-minus1">-1</button>
+        </div>
+
+        <div class="team-sub-controls">
+          <div class="sub-control-block">
+            <div class="sub-control-label">
+              <span>FOUL TIM</span>
+              <span id="bonus-tag-b" class="bonus-tag">BONUS</span>
+            </div>
+            <div class="sub-control-action">
+              <button class="btn-tiny" id="btn-foul-b-minus">-</button>
+              <span id="foul-team-b" class="sub-value-number">0</span>
+              <button class="btn-tiny" id="btn-foul-b-plus">+</button>
+            </div>
+          </div>
+
+          <div class="sub-control-block">
+            <div class="sub-control-label">TIMEOUT SISA</div>
+            <div class="sub-control-action">
+              <button class="btn-tiny" id="btn-to-b-minus">-</button>
+              <span id="to-team-b" class="sub-value-number">5</span>
+              <button class="btn-tiny" id="btn-to-b-plus">+</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- BAR AKSI BAWAH -->
+    <div class="bottom-bar">
+      <div class="quick-actions-left">
+        <button id="btn-undo" class="btn-action-main btn-undo" title="Hotkey: Z">
+          <span>⤺</span>
+          <span id="undo-label">Undo Aksi</span>
+        </button>
+        <button id="btn-history" class="btn-action-main">Riwayat (20)</button>
+        <button id="btn-toggle-vis" class="btn-action-main btn-visibility">Scoreboard: Tampil</button>
+        
+        <select id="select-theme" class="select-theme" title="Pilih tema tampilan overlay">
+          <option value="dbl" selected>Tema: DBL Broadcast</option>
+          <option value="classic">Tema: Classic TV</option>
+          <option value="modern-dark">Tema: Modern Dark</option>
+          <option value="minimal">Tema: Minimal Bar</option>
+        </select>
+      </div>
+
+      <div>
+        <button id="btn-reset-match" class="btn-action-main btn-reset-match">Reset Pertandingan</button>
+      </div>
+    </div>
+
+    <!-- Hotkey Info -->
+    <div class="hotkey-banner">
+      <span style="font-weight: 800; color: #ffffff;">Hotkey:</span>
+      <span class="hotkey-item"><kbd>Spasi</kbd> Mulai/Jeda Waktu</span>
+      <span class="hotkey-item"><kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd> Poin Tim A</span>
+      <span class="hotkey-item"><kbd>Shift</kbd>+<kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd> Poin Tim B</span>
+      <span class="hotkey-item"><kbd>Z</kbd> Undo Aksi</span>
+    </div>
+  </div>
+
+  <!-- MODAL UNGGAH SPONSOR (VIDEO / GAMBAR) -->
+  <div id="modal-sponsor" class="modal-backdrop">
+    <div class="modal-card">
+      <h2 class="modal-title">Pengaturan Sponsor (Video / Gambar)</h2>
+      <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 14px; line-height: 1.5;">
+        Sponsor akan tampil di kartu sebelah kiri scoreboard. Mendukung video looping (MP4, WebM) atau gambar logo (PNG, JPG, WEBP, GIF).
+      </p>
+      <form id="form-sponsor">
+        <div class="form-group">
+          <label>File Video atau Gambar Sponsor (Maks 25MB)</label>
+          <input type="file" id="input-sponsor" accept="video/mp4, video/webm, image/png, image/jpeg, image/webp, image/gif" class="form-control" required style="padding-top: 8px;">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-clock-sub" id="btn-delete-sponsor" style="flex: unset; padding: 0 16px; background: rgba(239, 68, 68, 0.15); color: #fca5a5; border-color: rgba(239, 68, 68, 0.3); display: none;">Hapus Sponsor</button>
+          <button type="button" class="btn-clock-sub" id="btn-close-sponsor-modal" style="flex: unset; padding: 0 16px;">Batal</button>
+          <button type="submit" class="btn-clock-sub" style="flex: unset; padding: 0 16px; background: #2563eb; color: #ffffff;">Unggah Sponsor</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL ATUR TEKS BABAK / SUB-TEXT -->
+  <div id="modal-subtext" class="modal-backdrop">
+    <div class="modal-card">
+      <h2 class="modal-title">Ubah Teks Pita Bawah</h2>
+      <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 14px; line-height: 1.5;">
+        Teks ini muncul di pita tengah baris bawah scoreboard (contoh: TRI DHARMA CUP, FINAL • JAKARTA, BABAK PENYISIHAN).
+      </p>
+      <form id="form-subtext">
+        <div class="form-group">
+          <label>Teks Babak / Event</label>
+          <input type="text" id="input-subtext" class="form-control" value="TRI DHARMA CUP" required placeholder="Contoh: TRI DHARMA CUP">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-clock-sub" id="btn-close-subtext-modal" style="flex: unset; padding: 0 16px;">Batal</button>
+          <button type="submit" class="btn-clock-sub" style="flex: unset; padding: 0 16px; background: #2563eb; color: #ffffff;">Terapkan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL EDIT TIM & UPLOAD LOGO -->
+  <div id="modal-edit-team" class="modal-backdrop">
+    <div class="modal-card">
+      <h2 id="modal-team-title" class="modal-title">Pengaturan Tim</h2>
+      <form id="form-edit-team">
+        <input type="hidden" id="edit-team-sisi">
+        <div class="form-group">
+          <label>Nama Lengkap Tim</label>
+          <input type="text" id="edit-team-name" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label>Singkatan (3-5 Karakter)</label>
+          <input type="text" id="edit-team-short" class="form-control" maxlength="5" required>
+        </div>
+        <div class="form-group">
+          <label>Warna Utama Tim</label>
+          <input type="color" id="edit-team-color" style="height: 40px; width: 100%; cursor: pointer; border-radius: var(--radius-sm); border: 1px solid var(--border);">
+        </div>
+        <div class="form-group">
+          <label>Unggah Logo Tim (PNG/JPG/WEBP, Maks 2MB)</label>
+          <input type="file" id="edit-team-logo" accept="image/png, image/jpeg, image/webp" class="form-control" style="padding-top: 8px;">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-clock-sub" id="btn-delete-team-logo" style="flex: unset; padding: 0 16px; background: rgba(239, 68, 68, 0.15); color: #fca5a5; border-color: rgba(239, 68, 68, 0.3); display: none;">Hapus Logo</button>
+          <button type="button" class="btn-clock-sub" id="btn-close-team-modal" style="flex: unset; padding: 0 16px;">Batal</button>
+          <button type="submit" class="btn-clock-sub" style="flex: unset; padding: 0 16px; background: #2563eb; color: #ffffff;">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL ATUR WAKTU MANUAL -->
+  <div id="modal-set-clock" class="modal-backdrop">
+    <div class="modal-card">
+      <h2 class="modal-title">Atur Game Clock Manual</h2>
+      <form id="form-set-clock">
+        <div class="form-group">
+          <label>Waktu Tersisa (Format MM:SS)</label>
+          <input type="text" id="input-clock-mmss" class="form-control" placeholder="10:00" required pattern="^[0-9]{1,2}:[0-9]{2}$">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-clock-sub" id="btn-close-clock-modal" style="flex: unset; padding: 0 16px;">Batal</button>
+          <button type="submit" class="btn-clock-sub" style="flex: unset; padding: 0 16px; background: #2563eb; color: #ffffff;">Terapkan Waktu</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL RIWAYAT AKSI (AUDIT & UNDO) -->
+  <div id="modal-history" class="modal-backdrop">
+    <div class="modal-card">
+      <h2 class="modal-title">Riwayat Aksi Terakhir</h2>
+      <div id="history-container" class="history-list">
+        <p style="color: var(--text-muted); font-size: 13px;">Belum ada riwayat aksi.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-clock-sub" id="btn-close-history-modal" style="flex: unset; padding: 0 16px;">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/public/control/control.js"></script>
+</body>
+</html>

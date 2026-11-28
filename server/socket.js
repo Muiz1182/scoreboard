@@ -1,0 +1,438 @@
+const {
+  snapshotClock,
+  snapshotShotClock,
+  mutateMatchState,
+  undoLastAction,
+  getActionHistory,
+  getPeriodLabel
+} = require('./stateManager');
+const db = require('./db');
+
+// Cache memori untuk state pertandingan yang sedang aktif
+const matchMemoryCache = new Map();
+
+async function getCachedOrFetchMatch(matchId) {
+  if (matchMemoryCache.has(matchId)) {
+    return matchMemoryCache.get(matchId);
+  }
+
+  const matchRes = await db.query(
+    'SELECT id, nama, status, state, event_logo_path, sponsor_path, sponsor_type, sub_text FROM matches WHERE id = $1',
+    [matchId]
+  );
+  if (matchRes.rows.length === 0) return null;
+
+  const teamsRes = await db.query(
+    'SELECT id, sisi, nama, singkatan, warna, logo_path FROM teams WHERE match_id = $1 ORDER BY sisi',
+    [matchId]
+  );
+
+  const data = {
+    matchId,
+    nama: matchRes.rows[0].nama,
+    status: matchRes.rows[0].status,
+    state: matchRes.rows[0].state,
+    eventLogoPath: matchRes.rows[0].event_logo_path,
+    sponsorPath: matchRes.rows[0].sponsor_path,
+    sponsorType: matchRes.rows[0].sponsor_type || 'image',
+    subText: matchRes.rows[0].sub_text || 'FINAL • JAKARTA',
+    teams: teamsRes.rows
+  };
+
+  matchMemoryCache.set(matchId, data);
+  return data;
+}
+
+function updateCache(matchId, updatedData) {
+  const current = matchMemoryCache.get(matchId) || {};
+  matchMemoryCache.set(matchId, { ...current, ...updatedData });
+}
+
+function setupSocketIO(io, sessionMiddleware) {
+  // Hubungkan session express ke Socket.IO handshake
+  io.use((socket, next) => {
+    sessionMiddleware(socket.request, {}, next);
+  });
+
+  io.on('connection', (socket) => {
+    const session = socket.request.session;
+    const isAuthenticated = Boolean(session && session.userId);
+
+    // Klien bergabung ke room pertandingan
+    socket.on('join:match', async ({ matchId }, callback) => {
+      if (!matchId) {
+        if (callback) callback({ error: 'matchId diperlukan.' });
+        return;
+      }
+
+      socket.join(`match:${matchId}`);
+
+      try {
+        const matchData = await getCachedOrFetchMatch(matchId);
+        if (!matchData) {
+          if (callback) callback({ error: 'Pertandingan tidak ditemukan.' });
+          return;
+        }
+
+        const history = await getActionHistory(matchId, 20);
+
+        socket.emit('state:init', {
+          ...matchData,
+          history,
+          isOperator: isAuthenticated
+        });
+
+        if (callback) callback({ success: true });
+      } catch (err) {
+        console.error('[SOCKET JOIN ERROR]', err);
+        if (callback) callback({ error: 'Gagal memuat data pertandingan.' });
+      }
+    });
+
+    // Helper untuk memvalidasi operator terautentikasi
+    const ensureAuth = (cb) => {
+      if (!isAuthenticated) {
+        socket.emit('error:unauthorized', {
+          message: 'Aksi ditolak: Anda harus login sebagai operator untuk mengubah skor.'
+        });
+        if (cb) cb({ error: 'Tidak memiliki hak akses.' });
+        return false;
+      }
+      return true;
+    };
+
+    // Helper umum eksekusi aksi mutasi state
+    const handleMutation = async (matchId, actionType, mutateFn, payload, cb) => {
+      if (!ensureAuth(cb)) return;
+
+      try {
+        const result = await mutateMatchState(matchId, actionType, mutateFn, payload);
+        updateCache(matchId, { state: result.state, teams: result.teams });
+
+        // Ambil riwayat terbaru
+        const history = await getActionHistory(matchId, 20);
+
+        // Broadcast ke semua klien di room pertandingan (overlay & operator)
+        io.to(`match:${matchId}`).emit('state:changed', {
+          matchId,
+          state: result.state,
+          actionType,
+          history
+        });
+
+        if (cb) cb({ success: true, state: result.state });
+      } catch (err) {
+        console.error(`[MUTATION ERROR: ${actionType}]`, err);
+        if (cb) cb({ error: err.message || 'Gagal mengubah state.' });
+      }
+    };
+
+    // 1. Aksi Skor (+1, +2, +3, -1)
+    socket.on('action:score', ({ matchId, sisi, delta }, cb) => {
+      if (!['A', 'B'].includes(sisi) || ![-1, 1, 2, 3].includes(delta)) {
+        if (cb) cb({ error: 'Parameter skor tidak valid.' });
+        return;
+      }
+
+      handleMutation(
+        matchId,
+        `score_${sisi}_${delta > 0 ? '+' + delta : delta}`,
+        (state) => {
+          const key = sisi === 'A' ? 'scoreA' : 'scoreB';
+          const current = state[key] || 0;
+          state[key] = Math.max(0, current + delta);
+          return state;
+        },
+        { sisi, delta },
+        cb
+      );
+    });
+
+    // 2. Aksi Game Clock
+    socket.on('action:clock', ({ matchId, type, value }, cb) => {
+      if (!ensureAuth(cb)) return;
+
+      handleMutation(
+        matchId,
+        `clock_${type}`,
+        (state) => {
+          const now = Date.now();
+          if (!state.clock) {
+            state.clock = { running: false, startedAt: null, remainingMs: 600000, durationMs: 600000 };
+          }
+
+          if (type === 'start') {
+            if (!state.clock.running && state.clock.remainingMs > 0) {
+              state.clock.running = true;
+              state.clock.startedAt = now;
+            }
+          } else if (type === 'pause') {
+            state.clock = snapshotClock(state.clock, now);
+          } else if (type === 'reset') {
+            state.clock.running = false;
+            state.clock.startedAt = null;
+            state.clock.remainingMs = state.clock.durationMs || 600000;
+          } else if (type === 'set') {
+            const ms = parseInt(value, 10);
+            if (!isNaN(ms) && ms >= 0) {
+              state.clock.running = false;
+              state.clock.startedAt = null;
+              state.clock.remainingMs = ms;
+            }
+          } else if (type === 'duration') {
+            const ms = parseInt(value, 10);
+            if (!isNaN(ms) && ms > 0) {
+              state.clock.durationMs = ms;
+              if (!state.clock.running) {
+                state.clock.remainingMs = ms;
+              }
+            }
+          }
+          return state;
+        },
+        { type, value },
+        cb
+      );
+    });
+
+    // 3. Aksi Shot Clock
+    socket.on('action:shotclock', ({ matchId, type, seconds }, cb) => {
+      if (!ensureAuth(cb)) return;
+
+      handleMutation(
+        matchId,
+        `shotclock_${type}`,
+        (state) => {
+          const now = Date.now();
+          if (!state.shotClock) {
+            state.shotClock = { running: false, startedAt: null, remainingSeconds: 24, durationSeconds: 24, visible: true };
+          }
+
+          if (type === 'start') {
+            if (!state.shotClock.running && state.shotClock.remainingSeconds > 0) {
+              state.shotClock.running = true;
+              state.shotClock.startedAt = now;
+            }
+          } else if (type === 'pause' || type === 'stop') {
+            state.shotClock = snapshotShotClock(state.shotClock, now);
+          } else if (type === 'reset24') {
+            state.shotClock.running = false;
+            state.shotClock.startedAt = null;
+            state.shotClock.remainingSeconds = 24;
+            state.shotClock.durationSeconds = 24;
+          } else if (type === 'reset14') {
+            state.shotClock.running = false;
+            state.shotClock.startedAt = null;
+            state.shotClock.remainingSeconds = 14;
+            state.shotClock.durationSeconds = 14;
+          } else if (type === 'toggleVisible') {
+            state.shotClock.visible = !state.shotClock.visible;
+          }
+          return state;
+        },
+        { type, seconds },
+        cb
+      );
+    });
+
+    // 4. Aksi Periode (Quarter / Overtime)
+    socket.on('action:period', ({ matchId, type, value }, cb) => {
+      if (!ensureAuth(cb)) return;
+
+      handleMutation(
+        matchId,
+        `period_${type}`,
+        (state) => {
+          const now = Date.now();
+          state.clock = snapshotClock(state.clock, now);
+          state.shotClock = snapshotShotClock(state.shotClock, now);
+
+          let newPeriod = state.period || 1;
+          if (type === 'next') {
+            newPeriod += 1;
+          } else if (type === 'prev') {
+            newPeriod = Math.max(1, newPeriod - 1);
+          } else if (type === 'set') {
+            const p = parseInt(value, 10);
+            if (!isNaN(p) && p >= 1) newPeriod = p;
+          }
+
+          state.period = newPeriod;
+          state.periodText = getPeriodLabel(newPeriod);
+
+          // Reset foul tim per periode & reset bonus
+          state.foulsA = 0;
+          state.foulsB = 0;
+          state.bonusA = false;
+          state.bonusB = false;
+
+          // Reset game clock ke durasi periode
+          state.clock.remainingMs = state.clock.durationMs || 600000;
+          state.clock.running = false;
+          state.clock.startedAt = null;
+
+          // Reset shot clock ke 24s
+          state.shotClock.remainingSeconds = 24;
+          state.shotClock.running = false;
+          state.shotClock.startedAt = null;
+
+          return state;
+        },
+        { type, value },
+        cb
+      );
+    });
+
+    // 5. Aksi Team Fouls & Bonus Otomatis
+    socket.on('action:foul', ({ matchId, sisi, delta }, cb) => {
+      if (!['A', 'B'].includes(sisi) || ![-1, 1].includes(delta)) {
+        if (cb) cb({ error: 'Parameter foul tidak valid.' });
+        return;
+      }
+
+      handleMutation(
+        matchId,
+        `foul_${sisi}_${delta > 0 ? '+1' : '-1'}`,
+        (state) => {
+          const key = sisi === 'A' ? 'foulsA' : 'foulsB';
+          const bonusKey = sisi === 'A' ? 'bonusA' : 'bonusB';
+          const current = state[key] || 0;
+          const nextVal = Math.max(0, current + delta);
+          state[key] = nextVal;
+          // Aturan basket FIBA/NBA: Foul tim >= 5 masuk masa BONUS
+          state[bonusKey] = nextVal >= 5;
+          return state;
+        },
+        { sisi, delta },
+        cb
+      );
+    });
+
+    // 6. Aksi Timeout
+    socket.on('action:timeout', ({ matchId, sisi, delta }, cb) => {
+      if (!['A', 'B'].includes(sisi) || ![-1, 1].includes(delta)) {
+        if (cb) cb({ error: 'Parameter timeout tidak valid.' });
+        return;
+      }
+
+      handleMutation(
+        matchId,
+        `timeout_${sisi}_${delta > 0 ? '+1' : '-1'}`,
+        (state) => {
+          const key = sisi === 'A' ? 'timeoutsA' : 'timeoutsB';
+          const current = state[key] !== undefined ? state[key] : 5;
+          state[key] = Math.max(0, current + delta);
+          return state;
+        },
+        { sisi, delta },
+        cb
+      );
+    });
+
+    // 7. Aksi Possession Arrow
+    socket.on('action:possession', ({ matchId, possession }, cb) => {
+      if (!['A', 'B', 'none'].includes(possession)) {
+        if (cb) cb({ error: 'Nilai possession harus A, B, atau none.' });
+        return;
+      }
+
+      handleMutation(
+        matchId,
+        `possession_${possession}`,
+        (state) => {
+          state.possession = possession;
+          return state;
+        },
+        { possession },
+        cb
+      );
+    });
+
+    // 8. Tampil / Sembunyikan Scoreboard
+    socket.on('action:visibility', ({ matchId, visible }, cb) => {
+      handleMutation(
+        matchId,
+        `visibility_${visible ? 'show' : 'hide'}`,
+        (state) => {
+          state.visible = Boolean(visible);
+          return state;
+        },
+        { visible: Boolean(visible) },
+        cb
+      );
+    });
+
+    // 9. Ganti Tema Overlay
+    socket.on('action:theme', ({ matchId, theme }, cb) => {
+      if (!['classic', 'modern-dark', 'minimal'].includes(theme)) {
+        if (cb) cb({ error: 'Tema tidak dikenali.' });
+        return;
+      }
+
+      handleMutation(
+        matchId,
+        `theme_${theme}`,
+        (state) => {
+          state.theme = theme;
+          return state;
+        },
+        { theme },
+        cb
+      );
+    });
+
+    // 10. Undo Aksi Terakhir
+    socket.on('action:undo', async ({ matchId }, cb) => {
+      if (!ensureAuth(cb)) return;
+
+      try {
+        const result = await undoLastAction(matchId);
+        if (!result) {
+          if (cb) cb({ error: 'Tidak ada aksi yang dapat di-undo.' });
+          return;
+        }
+
+        updateCache(matchId, { state: result.state, teams: result.teams });
+        const history = await getActionHistory(matchId, 20);
+
+        io.to(`match:${matchId}`).emit('state:changed', {
+          matchId,
+          state: result.state,
+          actionType: 'undo',
+          undoneAction: result.undoneAction,
+          history
+        });
+
+        if (cb) cb({ success: true, state: result.state });
+      } catch (err) {
+        console.error('[UNDO ERROR]', err);
+        if (cb) cb({ error: 'Gagal melakukan undo.' });
+      }
+    });
+
+    // 11. Reset Pertandingan
+    socket.on('action:reset', ({ matchId }, cb) => {
+      if (!ensureAuth(cb)) return;
+
+      handleMutation(
+        matchId,
+        'reset_match',
+        (state) => {
+          const fresh = getDefaultScoreboardState();
+          // Pertahankan durasi default dan tema yang sedang dipilih
+          fresh.clock.durationMs = state.clock?.durationMs || 600000;
+          fresh.clock.remainingMs = fresh.clock.durationMs;
+          fresh.theme = state.theme || 'classic';
+          return fresh;
+        },
+        null,
+        cb
+      );
+    });
+  });
+}
+
+module.exports = {
+  setupSocketIO,
+  matchMemoryCache
+};
