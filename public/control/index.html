@@ -400,6 +400,139 @@
       color: #ffffff;
     }
 
+    /* STATUS SIKLUS PERTANDINGAN (SCHEDULED / LIVE / HALF-TIME / FINAL) */
+    .match-status-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 16px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .match-status-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .match-status-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-muted);
+      letter-spacing: 0.5px;
+    }
+
+    .current-status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      transition: all 0.2s;
+    }
+
+    .current-status-chip.scheduled {
+      background: rgba(59, 130, 246, 0.15);
+      color: #60a5fa;
+      border: 1px solid rgba(59, 130, 246, 0.35);
+    }
+
+    .current-status-chip.live {
+      background: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .current-status-chip.halftime {
+      background: rgba(245, 158, 11, 0.15);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .current-status-chip.final {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .status-pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 8px currentColor;
+      animation: statusPulse 1.6s infinite ease-in-out;
+    }
+
+    @keyframes statusPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    .match-status-switcher {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-elevated);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .btn-status-tab {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .btn-status-tab:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .btn-status-tab.active[data-status="scheduled"] {
+      background: #1e3a8a;
+      color: #93c5fd;
+      box-shadow: 0 2px 6px rgba(30, 58, 138, 0.4);
+    }
+
+    .btn-status-tab.active[data-status="live"] {
+      background: #991b1b;
+      color: #fca5a5;
+      box-shadow: 0 2px 6px rgba(153, 27, 27, 0.4);
+    }
+
+    .btn-status-tab.active[data-status="halftime"] {
+      background: #92400e;
+      color: #fde68a;
+      box-shadow: 0 2px 6px rgba(146, 64, 14, 0.4);
+    }
+
+    .btn-status-tab.active[data-status="final"] {
+      background: #065f46;
+      color: #a7f3d0;
+      box-shadow: 0 2px 6px rgba(6, 95, 70, 0.4);
+    }
+
     .intro-feedback-msg {
       font-size: 12px;
       font-weight: 700;
@@ -1509,6 +1642,35 @@
   </header>
 
   <div class="container">
+    <!-- BAR STATUS SIKLUS PERTANDINGAN (SCHEDULED / LIVE / HALF-TIME / FINAL) -->
+    <div class="match-status-bar" id="match-status-bar">
+      <div class="match-status-info">
+        <span class="match-status-label">STATUS PERTANDINGAN:</span>
+        <span id="current-status-display" class="current-status-chip live">
+          <span class="status-pulse-dot"></span>
+          <span id="current-status-text">LIVE</span>
+        </span>
+      </div>
+      <div class="match-status-switcher" id="match-status-switcher">
+        <button type="button" class="btn-status-tab" data-status="scheduled" title="Pertandingan dijadwalkan / pra-pertandingan">
+          <span>📅</span>
+          <span>Scheduled</span>
+        </button>
+        <button type="button" class="btn-status-tab active" data-status="live" title="Pertandingan sedang berlangsung live">
+          <span>🔴</span>
+          <span>Live</span>
+        </button>
+        <button type="button" class="btn-status-tab" data-status="halftime" title="Jeda babak pertama (Half-Time)">
+          <span>☕</span>
+          <span>Half-Time</span>
+        </button>
+        <button type="button" class="btn-status-tab" data-status="final" title="Pertandingan telah selesai (Final Score)">
+          <span>🏁</span>
+          <span>Final</span>
+        </button>
+      </div>
+    </div>
+
     <!-- PILIHAN MODE TAMPILAN OPERATOR (TABLE OFFICIALS) -->
     <div class="view-mode-tabs-container" id="view-mode-tabs">
       <button type="button" class="view-mode-tab active" data-mode="all" title="Tampilkan semua kontrol lengkap (Desktop / Tablet)">

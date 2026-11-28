@@ -255,6 +255,104 @@
       box-shadow: 0 0 6px var(--success);
     }
 
+    /* STATUS BADGES LENGKAP (SCHEDULED / LIVE / HALF-TIME / FINAL) */
+    .badge-status {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .badge-status.scheduled {
+      background: rgba(59, 130, 246, 0.15);
+      color: #60a5fa;
+      border: 1px solid rgba(59, 130, 246, 0.35);
+    }
+
+    .badge-status.live {
+      background: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .badge-status.live::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #ef4444;
+      box-shadow: 0 0 6px #ef4444;
+      animation: pulseLiveDot 1.4s infinite ease-in-out;
+    }
+
+    @keyframes pulseLiveDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.8); }
+    }
+
+    .badge-status.halftime {
+      background: rgba(245, 158, 11, 0.15);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .badge-status.final {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    /* FILTER TABS */
+    .filter-tabs-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 20px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .filter-tab {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 7px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .filter-tab:hover {
+      background: var(--surface-elevated);
+      color: #ffffff;
+    }
+
+    .filter-tab.active {
+      background: var(--surface-highlight);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.2);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    .filter-count {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 11px;
+    }
+
     /* TEAMS SCORE PREVIEW */
     .teams-scoreboard-preview {
       background: linear-gradient(180deg, #090e18 0%, #060912 100%);
@@ -551,6 +649,15 @@
     </div>
 
     <main>
+      <!-- BAR FILTER STATUS PERTANDINGAN -->
+      <div class="filter-tabs-row" id="filter-tabs">
+        <button type="button" class="filter-tab active" data-filter="all">Semua <span class="filter-count" id="count-all">0</span></button>
+        <button type="button" class="filter-tab" data-filter="live">🔴 Live <span class="filter-count" id="count-live">0</span></button>
+        <button type="button" class="filter-tab" data-filter="scheduled">📅 Terjadwal <span class="filter-count" id="count-scheduled">0</span></button>
+        <button type="button" class="filter-tab" data-filter="halftime">☕ Half-Time <span class="filter-count" id="count-halftime">0</span></button>
+        <button type="button" class="filter-tab" data-filter="final">🏁 Selesai <span class="filter-count" id="count-final">0</span></button>
+      </div>
+
       <div id="matches-container" class="matches-grid">
         <div class="empty-state">
           <p>Memuat data pertandingan...</p>
@@ -573,6 +680,14 @@
           <label for="match-subtext">Teks Pita Bawah / Babak (Opsional)</label>
           <input type="text" id="match-subtext" class="form-control"
             placeholder="Contoh: FINAL • PROBOLINGGO, BABAK PENYISIHAN (Default: nama turnamen)">
+        </div>
+
+        <div class="form-group">
+          <label for="match-status">Status Awal Pertandingan</label>
+          <select id="match-status" class="form-control">
+            <option value="live" selected>🔴 Live (Sedang Berlangsung)</option>
+            <option value="scheduled">📅 Scheduled (Dijadwalkan / Pra-Pertandingan)</option>
+          </select>
         </div>
 
         <div class="grid-2">
@@ -642,11 +757,52 @@
     const toast = document.getElementById('toast');
     const btnLogout = document.getElementById('btn-logout');
 
+    let allMatches = [];
+    let currentFilter = 'all';
+
     function showToast(msg) {
       toast.textContent = msg;
       toast.style.display = 'block';
       setTimeout(() => { toast.style.display = 'none'; }, 2500);
     }
+
+    function updateFilterCounts(matches) {
+      const counts = {
+        all: matches.length,
+        live: 0,
+        scheduled: 0,
+        halftime: 0,
+        final: 0
+      };
+
+      matches.forEach(m => {
+        const s = m.status || (m.state && m.state.matchStatus) || 'live';
+        if (counts[s] !== undefined) counts[s]++;
+      });
+
+      const elAll = document.getElementById('count-all');
+      const elLive = document.getElementById('count-live');
+      const elScheduled = document.getElementById('count-scheduled');
+      const elHalftime = document.getElementById('count-halftime');
+      const elFinal = document.getElementById('count-final');
+
+      if (elAll) elAll.textContent = counts.all;
+      if (elLive) elLive.textContent = counts.live;
+      if (elScheduled) elScheduled.textContent = counts.scheduled;
+      if (elHalftime) elHalftime.textContent = counts.halftime;
+      if (elFinal) elFinal.textContent = counts.final;
+    }
+
+    // Setup Filter Tabs
+    const filterTabs = document.querySelectorAll('.filter-tab');
+    filterTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        filterTabs.forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        currentFilter = tab.getAttribute('data-filter') || 'all';
+        renderFilteredMatches();
+      });
+    });
 
     async function loadMatches() {
       try {
@@ -655,8 +811,9 @@
           window.location.href = '/login?redirect=/matches';
           return;
         }
-        const matches = await res.json();
-        renderMatches(matches);
+        allMatches = await res.json();
+        updateFilterCounts(allMatches);
+        renderFilteredMatches();
       } catch (err) {
         matchesContainer.innerHTML = `
           <div class="empty-state">
@@ -668,8 +825,8 @@
       }
     }
 
-    function renderMatches(matches) {
-      if (!Array.isArray(matches) || matches.length === 0) {
+    function renderFilteredMatches() {
+      if (!Array.isArray(allMatches) || allMatches.length === 0) {
         matchesContainer.innerHTML = `
           <div class="empty-state">
             <h3>Belum Ada Pertandingan</h3>
@@ -680,7 +837,21 @@
         return;
       }
 
-      matchesContainer.innerHTML = matches.map((m) => {
+      const filtered = currentFilter === 'all'
+        ? allMatches
+        : allMatches.filter(m => (m.status || (m.state && m.state.matchStatus) || 'live') === currentFilter);
+
+      if (filtered.length === 0) {
+        matchesContainer.innerHTML = `
+          <div class="empty-state" style="grid-column: 1 / -1;">
+            <h3>Tidak Ada Pertandingan</h3>
+            <p>Tidak ada pertandingan dengan status "${currentFilter.toUpperCase()}".</p>
+          </div>
+        `;
+        return;
+      }
+
+      matchesContainer.innerHTML = filtered.map((m) => {
         const teamA = (m.teams && m.teams.find(t => t.sisi === 'A')) || { nama: 'Tim A', singkatan: 'TMA', warna: '#dc2626' };
         const teamB = (m.teams && m.teams.find(t => t.sisi === 'B')) || { nama: 'Tim B', singkatan: 'TMB', warna: '#2563eb' };
         const state = m.state || {};
@@ -688,6 +859,18 @@
         const scoreB = state.scoreB || 0;
         const overlayUrl = `${window.location.origin}/overlay/${m.id}`;
         const subText = m.sub_text || m.nama || 'REGULER';
+        const matchStatus = m.status || (state && state.matchStatus) || 'live';
+
+        let statusBadgeHtml = '';
+        if (matchStatus === 'scheduled') {
+          statusBadgeHtml = '<div class="badge-status scheduled"><span>📅</span> SCHEDULED</div>';
+        } else if (matchStatus === 'halftime') {
+          statusBadgeHtml = '<div class="badge-status halftime"><span>☕</span> HALF-TIME</div>';
+        } else if (matchStatus === 'final') {
+          statusBadgeHtml = '<div class="badge-status final"><span>🏁</span> FINAL</div>';
+        } else {
+          statusBadgeHtml = '<div class="badge-status live">LIVE</div>';
+        }
 
         return `
           <div class="match-card">
@@ -697,7 +880,7 @@
                   <div class="match-title">${m.nama}</div>
                   <div class="match-subtext-badge">${subText}</div>
                 </div>
-                <div class="badge-live">LIVE</div>
+                ${statusBadgeHtml}
               </div>
 
               <div class="teams-scoreboard-preview">
@@ -747,6 +930,7 @@
       const payload = {
         nama: document.getElementById('match-name').value,
         subText: document.getElementById('match-subtext').value.trim(),
+        status: document.getElementById('match-status')?.value || 'live',
         periodDurationMinutes: parseInt(document.getElementById('period-duration').value, 10),
         teamA: {
           nama: document.getElementById('team-a-name').value,

@@ -226,4 +226,61 @@ describe('Integration Tests: PostgreSQL Database & State Manager', () => {
     const checkCascade = await db.query('SELECT id FROM players WHERE id = $1', [player.id]);
     assert.strictEqual(checkCascade.rows.length, 0);
   });
+
+  it('harus dapat mengelola siklus status pertandingan (scheduled, live, halftime, final)', async () => {
+    const defaultState = getDefaultScoreboardState();
+    defaultState.matchStatus = 'scheduled';
+    const matchRes = await db.query(
+      `INSERT INTO matches (nama, status, state) VALUES ($1, 'scheduled', $2) RETURNING id, status, state`,
+      ['Match Status Lifecycle Test', JSON.stringify(defaultState)]
+    );
+    const matchId = matchRes.rows[0].id;
+    assert.strictEqual(matchRes.rows[0].status, 'scheduled');
+    assert.strictEqual(matchRes.rows[0].state.matchStatus, 'scheduled');
+
+    // 1. Transisi ke live
+    const resLive = await mutateMatchState(
+      matchId,
+      'status_live',
+      (state) => {
+        state.matchStatus = 'live';
+        return state;
+      },
+      { status: 'live' }
+    );
+    await db.query('UPDATE matches SET status = $1 WHERE id = $2', ['live', matchId]);
+    assert.strictEqual(resLive.state.matchStatus, 'live');
+
+    // 2. Transisi ke halftime
+    const resHalftime = await mutateMatchState(
+      matchId,
+      'status_halftime',
+      (state) => {
+        state.matchStatus = 'halftime';
+        return state;
+      },
+      { status: 'halftime' }
+    );
+    await db.query('UPDATE matches SET status = $1 WHERE id = $2', ['halftime', matchId]);
+    assert.strictEqual(resHalftime.state.matchStatus, 'halftime');
+
+    // 3. Transisi ke final
+    const resFinal = await mutateMatchState(
+      matchId,
+      'status_final',
+      (state) => {
+        state.matchStatus = 'final';
+        return state;
+      },
+      { status: 'final' }
+    );
+    await db.query('UPDATE matches SET status = $1 WHERE id = $2', ['final', matchId]);
+    assert.strictEqual(resFinal.state.matchStatus, 'final');
+
+    const finalDb = await db.query('SELECT status, state FROM matches WHERE id = $1', [matchId]);
+    assert.strictEqual(finalDb.rows[0].status, 'final');
+    assert.strictEqual(finalDb.rows[0].state.matchStatus, 'final');
+
+    await db.query('DELETE FROM matches WHERE id = $1', [matchId]);
+  });
 });

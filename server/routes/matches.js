@@ -121,11 +121,14 @@ router.get('/', async (req, res) => {
  * Membuat pertandingan baru beserta Tim A dan Tim B
  */
 router.post('/', requireAuth, async (req, res) => {
-  const { nama, teamA, teamB, periodDurationMinutes, subText } = req.body;
+  const { nama, teamA, teamB, periodDurationMinutes, subText, status } = req.body;
 
   if (!nama || typeof nama !== 'string' || nama.trim().length === 0) {
     return res.status(400).json({ error: 'Nama pertandingan wajib diisi.' });
   }
+
+  const validStatuses = ['scheduled', 'live', 'halftime', 'final'];
+  const matchStatus = (status && validStatuses.includes(status)) ? status : 'live';
 
   const durationMin = parseInt(periodDurationMinutes, 10) || 10;
   const durationMs = Math.max(1, Math.min(60, durationMin)) * 60 * 1000;
@@ -133,6 +136,7 @@ router.post('/', requireAuth, async (req, res) => {
   const defaultState = getDefaultScoreboardState();
   defaultState.clock.durationMs = durationMs;
   defaultState.clock.remainingMs = durationMs;
+  defaultState.matchStatus = matchStatus;
 
   const matchSubText = (typeof subText === 'string' && subText.trim().length > 0)
     ? subText.trim()
@@ -145,9 +149,9 @@ router.post('/', requireAuth, async (req, res) => {
     // 1. Insert ke matches
     const matchRes = await client.query(
       `INSERT INTO matches (nama, status, state, sub_text)
-       VALUES ($1, 'live', $2, $3)
+       VALUES ($1, $2, $3, $4)
        RETURNING id, nama, status, state, sub_text, created_at`,
-      [nama.trim(), JSON.stringify(defaultState), matchSubText]
+      [nama.trim(), matchStatus, JSON.stringify(defaultState), matchSubText]
     );
     const newMatch = matchRes.rows[0];
 
@@ -362,6 +366,82 @@ router.post('/:id/subtext', requireAuth, async (req, res) => {
   } catch (err) {
     console.error('[UPDATE SUBTEXT ERROR]', err);
     res.status(500).json({ error: 'Gagal mengubah teks sub-bar.' });
+  }
+});
+
+/**
+ * PATCH /api/matches/:id/status
+ * Mengubah status siklus pertandingan (scheduled, live, halftime, final)
+ */
+router.patch('/:id/status', requireAuth, async (req, res) => {
+  const { id } = req.params;
+  const { status } = req.body;
+
+  const validStatuses = ['scheduled', 'live', 'halftime', 'final'];
+  if (!status || !validStatuses.includes(status)) {
+    return res.status(400).json({
+      error: `Status tidak valid. Pilihan: ${validStatuses.join(', ')}.`
+    });
+  }
+
+  try {
+    const existing = await db.query('SELECT id, status, state FROM matches WHERE id = $1', [id]);
+    if (existing.rows.length === 0) {
+      return res.status(404).json({ error: 'Pertandingan tidak ditemukan.' });
+    }
+
+    const currentState = existing.rows[0].state || {};
+    currentState.matchStatus = status;
+
+    // Jika beralih ke halftime atau final, otomatis bekukan (pause) timer pertandingan
+    if (['halftime', 'final'].includes(status) && currentState.clock && currentState.clock.running) {
+      const now = Date.now();
+      const elapsed = now - currentState.clock.startedAt;
+      currentState.clock.running = false;
+      currentState.clock.startedAt = null;
+      currentState.clock.remainingMs = Math.max(0, currentState.clock.remainingMs - elapsed);
+    }
+
+    const updateRes = await db.query(
+      `UPDATE matches
+       SET status = $1, state = $2, updated_at = NOW()
+       WHERE id = $3
+       RETURNING id, nama, status, state, updated_at`,
+      [status, JSON.stringify(currentState), id]
+    );
+
+    const updatedMatch = updateRes.rows[0];
+
+    // Sinkronkan ke memory cache server
+    if (matchMemoryCache && matchMemoryCache.has(id)) {
+      const cached = matchMemoryCache.get(id);
+      cached.status = status;
+      cached.state = currentState;
+    }
+
+    // Broadcast ke semua koneksi socket (overlay, control panel, list)
+    const io = req.app.get('io');
+    if (io) {
+      io.to(`match:${id}`).emit('match:status_changed', {
+        matchId: id,
+        status,
+        state: currentState
+      });
+      io.to(`match:${id}`).emit('state:changed', {
+        matchId: id,
+        state: currentState,
+        actionType: `status_${status}`
+      });
+    }
+
+    res.json({
+      message: `Status pertandingan berhasil diubah menjadi ${status}.`,
+      status,
+      state: currentState
+    });
+  } catch (err) {
+    console.error('[UPDATE MATCH STATUS ERROR]', err);
+    res.status(500).json({ error: 'Gagal memperbarui status pertandingan.' });
   }
 });
 

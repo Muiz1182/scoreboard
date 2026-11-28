@@ -140,7 +140,12 @@
     inputPlayerPos: document.getElementById('input-player-pos'),
     inputPlayerStarter: document.getElementById('input-player-starter'),
     btnClosePlayerModal: document.getElementById('btn-close-player-modal'),
-    btnDeletePlayer: document.getElementById('btn-delete-player')
+    btnDeletePlayer: document.getElementById('btn-delete-player'),
+
+    // Status Siklus Pertandingan
+    statusTabs: document.querySelectorAll('.btn-status-tab'),
+    currentStatusChip: document.getElementById('current-status-display'),
+    currentStatusText: document.getElementById('current-status-text')
   };
 
   // State lokal
@@ -149,6 +154,32 @@
   let currentPlayers = [];
   let clockState = { running: false, startedAt: null, remainingMs: 600000 };
   let shotClockState = { running: false, startedAt: null, remainingSeconds: 24, visible: true };
+
+  // Helper Update UI Status Pertandingan
+  function updateMatchStatusUI(status) {
+    const s = status || 'live';
+    if (els.currentStatusText) {
+      const labels = {
+        scheduled: 'SCHEDULED',
+        live: 'LIVE',
+        halftime: 'HALF-TIME',
+        final: 'FINAL'
+      };
+      els.currentStatusText.textContent = labels[s] || s.toUpperCase();
+    }
+    if (els.currentStatusChip) {
+      els.currentStatusChip.className = `current-status-chip ${s}`;
+    }
+    if (els.statusTabs) {
+      els.statusTabs.forEach(tab => {
+        if (tab.getAttribute('data-status') === s) {
+          tab.classList.add('active');
+        } else {
+          tab.classList.remove('active');
+        }
+      });
+    }
+  }
 
   // Socket.IO
   const socket = io({
@@ -186,6 +217,9 @@
     if (els.inputSubtext && data.subText !== undefined) {
       els.inputSubtext.value = data.subText;
     }
+    if (data.status || (data.state && data.state.matchStatus)) {
+      updateMatchStatusUI(data.status || data.state.matchStatus);
+    }
     if (data.teams) renderTeams(data.teams);
     if (data.players) renderRoster(data.players);
     if (data.state) renderState(data.state);
@@ -193,8 +227,16 @@
   });
 
   socket.on('state:changed', (data) => {
-    if (data.state) renderState(data.state);
+    if (data.state) {
+      renderState(data.state);
+      if (data.state.matchStatus) updateMatchStatusUI(data.state.matchStatus);
+    }
     if (data.history) renderHistory(data.history);
+  });
+
+  socket.on('match:status_changed', (data) => {
+    if (data.status) updateMatchStatusUI(data.status);
+    if (data.state) renderState(data.state);
   });
 
   socket.on('teams:updated', (teams) => {
@@ -395,6 +437,11 @@
     // Tema
     if (state.theme) {
       els.selectTheme.value = state.theme;
+    }
+
+    // Status Siklus Pertandingan
+    if (state.matchStatus) {
+      updateMatchStatusUI(state.matchStatus);
     }
 
     // Clocks
@@ -758,6 +805,31 @@
         e.preventDefault();
         applyConsoleSubtext();
       }
+    });
+  }
+
+  // Handler Switcher Status Pertandingan (Scheduled / Live / Half-Time / Final)
+  if (els.statusTabs) {
+    els.statusTabs.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const targetStatus = btn.getAttribute('data-status');
+        if (!targetStatus) return;
+
+        if (targetStatus === 'halftime' && currentState && !currentState.swapSides) {
+          const doSwap = confirm('Status diubah ke Half-Time.\nApakah Anda juga ingin sekaligus Menukar Sisi Lapangan (A ↔ B)?');
+          if (doSwap) {
+            socket.emit('action:swapsides', { matchId });
+          }
+        }
+
+        socket.emit('action:match_status', { matchId, status: targetStatus }, (res) => {
+          if (res && res.error) {
+            alert('Gagal mengubah status: ' + res.error);
+          } else {
+            updateMatchStatusUI(targetStatus);
+          }
+        });
+      });
     });
   }
 

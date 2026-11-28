@@ -33,6 +33,7 @@ function getDefaultScoreboardState() {
     visible: true, // kontrol visibilitas overlay
     position: 'top', // 'top' (atas) atau 'bottom' (bawah)
     swapSides: false, // tukar posisi sisi lapangan A <-> B (halftime)
+    matchStatus: 'live', // 'scheduled', 'live', 'halftime', 'final'
     introGraphic: {
       visible: false,
       mode: 'matchup', // 'matchup' (Card Tengah) atau 'lowerthird' (Bilah Bawah)

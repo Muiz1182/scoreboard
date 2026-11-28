@@ -96,8 +96,29 @@
   let currentClockState = { running: false, startedAt: null, remainingMs: 600000 };
   let currentShotClockState = { running: false, startedAt: null, remainingSeconds: 24, visible: true };
 
+  let currentMatchStatus = 'live';
+  let currentBaseSubText = 'FINAL • JAKARTA';
+
   let previousScoreA = 0;
   let previousScoreB = 0;
+
+  function updateSubTextDisplay() {
+    if (!els.eventSubText) return;
+    const base = currentBaseSubText || 'FINAL • JAKARTA';
+    if (currentMatchStatus === 'halftime') {
+      els.eventSubText.textContent = `HALF-TIME • ${base}`;
+    } else if (currentMatchStatus === 'final') {
+      els.eventSubText.textContent = `FINAL SCORE • ${base}`;
+    } else {
+      els.eventSubText.textContent = base;
+    }
+  }
+
+  function applyMatchStatus(status) {
+    if (!status) return;
+    currentMatchStatus = status;
+    updateSubTextDisplay();
+  }
 
   function formatGameClock(ms) {
     const totalSeconds = Math.max(0, ms) / 1000;
@@ -114,26 +135,38 @@
   function clockRenderLoop() {
     const now = Date.now();
 
-    // 1. Game Clock
-    if (currentClockState.running && currentClockState.startedAt) {
-      const elapsed = now - currentClockState.startedAt;
-      const currentMs = Math.max(0, currentClockState.remainingMs - elapsed);
-      els.gameClock.textContent = formatGameClock(currentMs);
+    // 1. Game Clock & Status
+    if (currentMatchStatus === 'final') {
+      els.gameClock.textContent = 'FINAL';
+      els.gameClock.classList.add('is-final');
+      els.periodDisplay.textContent = 'END';
+      if (els.shotClockDisplay) els.shotClockDisplay.style.display = 'none';
     } else {
-      els.gameClock.textContent = formatGameClock(currentClockState.remainingMs || 0);
-    }
-
-    // 2. Shot Clock
-    if (currentShotClockState.visible !== false) {
-      els.shotClockDisplay.style.display = 'inline-block';
-      let currentSec = currentShotClockState.remainingSeconds || 0;
-      if (currentShotClockState.running && currentShotClockState.startedAt) {
-        const elapsedSec = (now - currentShotClockState.startedAt) / 1000;
-        currentSec = Math.max(0, Math.ceil((currentShotClockState.remainingSeconds || 0) - elapsedSec));
+      els.gameClock.classList.remove('is-final');
+      if (currentMatchStatus === 'halftime') {
+        els.periodDisplay.textContent = 'HT';
       }
-      els.shotClockDisplay.textContent = currentSec.toString();
-    } else {
-      els.shotClockDisplay.style.display = 'none';
+
+      if (currentClockState.running && currentClockState.startedAt) {
+        const elapsed = now - currentClockState.startedAt;
+        const currentMs = Math.max(0, currentClockState.remainingMs - elapsed);
+        els.gameClock.textContent = formatGameClock(currentMs);
+      } else {
+        els.gameClock.textContent = formatGameClock(currentClockState.remainingMs || 0);
+      }
+
+      // 2. Shot Clock
+      if (currentShotClockState.visible !== false) {
+        els.shotClockDisplay.style.display = 'inline-block';
+        let currentSec = currentShotClockState.remainingSeconds || 0;
+        if (currentShotClockState.running && currentShotClockState.startedAt) {
+          const elapsedSec = (now - currentShotClockState.startedAt) / 1000;
+          currentSec = Math.max(0, Math.ceil((currentShotClockState.remainingSeconds || 0) - elapsedSec));
+        }
+        els.shotClockDisplay.textContent = currentSec.toString();
+      } else {
+        els.shotClockDisplay.style.display = 'none';
+      }
     }
 
     requestAnimationFrame(clockRenderLoop);
@@ -406,7 +439,18 @@
     }
 
     // Periode
-    els.periodDisplay.textContent = state.periodText || `Q${state.period || 1}`;
+    if (currentMatchStatus === 'final') {
+      els.periodDisplay.textContent = 'END';
+    } else if (currentMatchStatus === 'halftime') {
+      els.periodDisplay.textContent = 'HT';
+    } else {
+      els.periodDisplay.textContent = state.periodText || `Q${state.period || 1}`;
+    }
+
+    // Status Pertandingan jika ada di state
+    if (state.matchStatus) {
+      applyMatchStatus(state.matchStatus);
+    }
 
     // Fouls & Bonus
     els.teamAFouls.textContent = state.foulsA || 0;
@@ -471,12 +515,21 @@
 
   socket.on('state:init', (data) => {
     if (data.sponsorPath) applySponsor(data.sponsorPath, data.sponsorType);
-    if (data.subText) els.eventSubText.textContent = data.subText;
+    if (data.subText) {
+      currentBaseSubText = data.subText;
+      updateSubTextDisplay();
+    }
+    if (data.status) applyMatchStatus(data.status);
     if (data.teams) applyTeams(data.teams);
     if (data.state) applyState(data.state);
   });
 
   socket.on('state:changed', (data) => {
+    if (data.state) applyState(data.state);
+  });
+
+  socket.on('match:status_changed', (data) => {
+    if (data.status) applyMatchStatus(data.status);
     if (data.state) applyState(data.state);
   });
 
@@ -489,7 +542,10 @@
   });
 
   socket.on('match:subtext_updated', (data) => {
-    if (data.subText) els.eventSubText.textContent = data.subText;
+    if (data.subText) {
+      currentBaseSubText = data.subText;
+      updateSubTextDisplay();
+    }
   });
 
   requestAnimationFrame(clockRenderLoop);

@@ -635,6 +635,66 @@ function setupSocketIO(io, sessionMiddleware) {
       }
     });
 
+    // 9f. Aksi Status Pertandingan (scheduled, live, halftime, final)
+    socket.on('action:match_status', async ({ matchId, status }, cb) => {
+      if (!ensureAuth(cb)) return;
+
+      const validStatuses = ['scheduled', 'live', 'halftime', 'final'];
+      if (!status || !validStatuses.includes(status)) {
+        if (cb) cb({ error: `Status tidak valid. Pilihan: ${validStatuses.join(', ')}.` });
+        return;
+      }
+
+      try {
+        const result = await mutateMatchState(
+          matchId,
+          `status_${status}`,
+          (state) => {
+            state.matchStatus = status;
+            // Jika beralih ke halftime atau final, otomatis bekukan (pause) clock pertandingan
+            if (['halftime', 'final'].includes(status) && state.clock && state.clock.running) {
+              const now = Date.now();
+              const elapsed = now - state.clock.startedAt;
+              state.clock.running = false;
+              state.clock.startedAt = null;
+              state.clock.remainingMs = Math.max(0, state.clock.remainingMs - elapsed);
+            }
+            return state;
+          },
+          { status }
+        );
+
+        // Update status di database matches
+        await db.query(
+          'UPDATE matches SET status = $1, updated_at = NOW() WHERE id = $2',
+          [status, matchId]
+        );
+
+        // Update memory cache
+        updateCache(matchId, { status, state: result.state, teams: result.teams });
+
+        const history = await getActionHistory(matchId, 20);
+
+        io.to(`match:${matchId}`).emit('match:status_changed', {
+          matchId,
+          status,
+          state: result.state
+        });
+
+        io.to(`match:${matchId}`).emit('state:changed', {
+          matchId,
+          state: result.state,
+          actionType: `status_${status}`,
+          history
+        });
+
+        if (cb) cb({ success: true, status, state: result.state });
+      } catch (err) {
+        console.error('[MATCH STATUS ERROR]', err);
+        if (cb) cb({ error: err.message || 'Gagal mengubah status pertandingan.' });
+      }
+    });
+
     // 10. Undo Aksi Terakhir
     socket.on('action:undo', async ({ matchId }, cb) => {
       if (!ensureAuth(cb)) return;
