@@ -27,6 +27,7 @@ describe('Unit Tests: Logika Inti Scoreboard Basket', () => {
     assert.strictEqual(state.timeoutsB, 5);
     assert.strictEqual(state.possession, 'none');
     assert.strictEqual(state.visible, true);
+    assert.strictEqual(state.position, 'top');
     assert.strictEqual(state.swapSides, false);
     assert.ok(state.introGraphic);
     assert.strictEqual(state.introGraphic.visible, false);

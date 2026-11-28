@@ -424,6 +424,25 @@ function setupSocketIO(io, sessionMiddleware) {
       );
     });
 
+    // 9a. Ganti Posisi Scoreboard (Atas / Bawah)
+    socket.on('action:position', ({ matchId, position }, cb) => {
+      if (!['top', 'bottom'].includes(position)) {
+        if (cb) cb({ error: 'Posisi scoreboard harus top atau bottom.' });
+        return;
+      }
+
+      handleMutation(
+        matchId,
+        `position_${position}`,
+        (state) => {
+          state.position = position;
+          return state;
+        },
+        { position },
+        cb
+      );
+    });
+
     // 9b. Aksi Grafis Intro Sebelum Pertandingan (Matchup Card Preview / Lower Third)
     socket.on('action:intro_graphic', ({ matchId, visible, mode, title, subtitle, venue }, cb) => {
       handleMutation(

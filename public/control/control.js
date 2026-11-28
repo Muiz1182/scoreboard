@@ -69,6 +69,7 @@
     viewModeTabs: document.getElementById('view-mode-tabs'),
     scoreboardGrid: document.querySelector('.scoreboard-grid'),
     btnHistory: document.getElementById('btn-history'),
+    btnTogglePos: document.getElementById('btn-toggle-pos'),
     btnToggleVis: document.getElementById('btn-toggle-vis'),
     selectTheme: document.getElementById('select-theme'),
     btnResetMatch: document.getElementById('btn-reset-match'),
@@ -286,6 +287,13 @@
       }
     }
 
+    // Posisi Scoreboard (Atas / Bawah)
+    if (els.btnTogglePos) {
+      const isBottom = state.position === 'bottom';
+      els.btnTogglePos.textContent = isBottom ? 'Posisi: Bawah ⬇' : 'Posisi: Atas ⬆';
+      els.btnTogglePos.classList.toggle('active', isBottom);
+    }
+
     // Visibilitas Overlay
     if (state.visible === false) {
       els.btnToggleVis.classList.add('hidden-mode');
@@ -409,6 +417,7 @@
     if (type === 'swap_sides') return 'Tukar Sisi Lapangan';
     if (type === 'reset_timeouts_fiba') return 'Reset Timeout Standar FIBA';
     if (type === 'intro_graphic') return 'Grafis Intro Pertandingan';
+    if (type.startsWith('position_')) return `Pindah Posisi Scoreboard (${type.replace('position_', '') === 'bottom' ? 'Bawah' : 'Atas'})`;
     if (type === 'reset_match') return 'Reset Pertandingan';
     return type;
   }
@@ -602,7 +611,14 @@
     els.modalHistory.style.display = 'none';
   });
 
-  // Visibilitas & Tema
+  // Visibilitas, Posisi & Tema
+  if (els.btnTogglePos) {
+    els.btnTogglePos.addEventListener('click', () => {
+      const nextPos = (currentState && currentState.position === 'bottom') ? 'top' : 'bottom';
+      socket.emit('action:position', { matchId, position: nextPos });
+    });
+  }
+
   els.btnToggleVis.addEventListener('click', () => {
     const nextVis = !(currentState && currentState.visible !== false);
     socket.emit('action:visibility', { matchId, visible: nextVis });

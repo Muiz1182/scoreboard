@@ -234,6 +234,16 @@
   function applyState(state) {
     if (!state) return;
 
+    // Posisi Scoreboard (Atas ⬆ / Bawah ⬇)
+    const activePos = paramPos || state.position || 'top';
+    if (activePos === 'bottom') {
+      container.classList.remove('pos-top');
+      container.classList.add('pos-bottom');
+    } else {
+      container.classList.remove('pos-bottom');
+      container.classList.add('pos-top');
+    }
+
     // Grafis Intro Pertandingan (Matchup Card / Lower Third)
     if (state.introGraphic && state.introGraphic.visible) {
       if (els.introContainer) els.introContainer.classList.remove('is-hidden');

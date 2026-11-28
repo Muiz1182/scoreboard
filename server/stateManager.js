@@ -31,6 +31,7 @@ function getDefaultScoreboardState() {
     possession: 'none', // 'A', 'B', atau 'none'
     theme: 'classic', // 'classic', 'modern-dark', 'minimal'
     visible: true, // kontrol visibilitas overlay
+    position: 'top', // 'top' (atas) atau 'bottom' (bawah)
     swapSides: false, // tukar posisi sisi lapangan A <-> B (halftime)
     introGraphic: {
       visible: false,

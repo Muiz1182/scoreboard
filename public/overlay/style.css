@@ -38,12 +38,18 @@ html, body {
 .overlay-container.pos-top {
   align-items: flex-start;
   padding-top: 36px;
+  padding-bottom: 0;
 }
 
 .overlay-container.pos-bottom {
   align-items: flex-end;
+  padding-top: 0;
   padding-bottom: 40px;
   transform-origin: bottom center;
+}
+
+.overlay-container.pos-bottom .intro-lowerthird-bar {
+  bottom: 124px;
 }
 
 /* ============================================================
