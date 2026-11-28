@@ -30,7 +30,8 @@ function getDefaultScoreboardState() {
     timeoutsB: 5,
     possession: 'none', // 'A', 'B', atau 'none'
     theme: 'classic', // 'classic', 'modern-dark', 'minimal'
-    visible: true // kontrol visibilitas overlay
+    visible: true, // kontrol visibilitas overlay
+    swapSides: false // tukar posisi sisi lapangan A <-> B (halftime)
   };
 }
 

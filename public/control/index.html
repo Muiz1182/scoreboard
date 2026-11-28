@@ -982,6 +982,102 @@
       color: var(--text-dim);
     }
 
+    /* TABS MODE OPERATOR MEJA */
+    .view-mode-tabs-container {
+      display: flex;
+      background: rgba(15, 22, 38, 0.95);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 4px;
+      margin-bottom: 14px;
+      gap: 6px;
+    }
+    .view-mode-tab {
+      flex: 1;
+      min-height: 40px;
+      background: transparent;
+      border: none;
+      border-radius: var(--radius-sm);
+      color: var(--text-dim);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .view-mode-tab:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .view-mode-tab.active {
+      background: linear-gradient(180deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.4);
+    }
+
+    /* TUKAR SISI LAPANGAN (SWAP SIDES) */
+    .scoreboard-grid.sides-swapped #card-team-a { order: 3; }
+    .scoreboard-grid.sides-swapped .center-panel { order: 2; }
+    .scoreboard-grid.sides-swapped #card-team-b { order: 1; }
+
+    /* MODE KHUSUS TIMER */
+    body.mode-timer #card-team-a,
+    body.mode-timer #card-team-b,
+    body.mode-timer .console-subtext-strip {
+      display: none !important;
+    }
+    body.mode-timer .scoreboard-grid {
+      grid-template-columns: 1fr !important;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+    body.mode-timer .game-clock-readout {
+      font-size: clamp(64px, 16vw, 96px);
+    }
+    body.mode-timer .shot-clock-readout {
+      font-size: clamp(52px, 12vw, 76px);
+    }
+    body.mode-timer .btn-clock-toggle {
+      min-height: 72px;
+      font-size: 20px;
+    }
+    body.mode-timer .btn-shot {
+      min-height: 60px;
+      font-size: 18px;
+    }
+
+    /* MODE KHUSUS SCORER */
+    body.mode-scorer .shot-clock-card,
+    body.mode-scorer .clock-actions-row {
+      display: none !important;
+    }
+    body.mode-scorer .clock-card {
+      padding: 10px 14px;
+    }
+    body.mode-scorer .game-clock-readout {
+      font-size: 32px;
+      margin-bottom: 6px;
+    }
+    body.mode-scorer .btn-clock-toggle {
+      min-height: 42px;
+      font-size: 14px;
+    }
+    body.mode-scorer .scoreboard-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    body.mode-scorer .center-panel {
+      grid-column: 1 / -1;
+      order: -1;
+    }
+    @media (max-width: 768px) {
+      body.mode-scorer .scoreboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
     /* RESPONSIVE MOBILE TWEAKS */
     @media (max-width: 768px) {
       .app-bar {
@@ -1049,6 +1145,19 @@
   </header>
 
   <div class="container">
+    <!-- PILIHAN MODE TAMPILAN OPERATOR (TABLE OFFICIALS) -->
+    <div class="view-mode-tabs-container" id="view-mode-tabs">
+      <button type="button" class="view-mode-tab active" data-mode="all" title="Tampilkan semua kontrol lengkap (Desktop / Tablet)">
+        <span>🎛️ Mode Lengkap</span>
+      </button>
+      <button type="button" class="view-mode-tab" data-mode="timer" title="Fokus tombol jam & shot clock untuk Timekeeper">
+        <span>⏱️ Khusus Timer (Waktu & Shot)</span>
+      </button>
+      <button type="button" class="view-mode-tab" data-mode="scorer" title="Fokus tombol skor, foul & timeout untuk Scorer">
+        <span>📊 Khusus Scorer (Poin & Foul)</span>
+      </button>
+    </div>
+
     <!-- BAR PENGATURAN TEKS PITA BAWAH (LANGSUNG DARI CONSOLE) -->
     <div class="console-subtext-strip">
       <div class="subtext-strip-label">
@@ -1227,6 +1336,8 @@
           <span>⤺</span>
           <span id="undo-label">Undo Aksi</span>
         </button>
+        <button id="btn-swap-sides" class="btn-action-main" title="Tukar posisi sisi lapangan Tim A dan B di overlay dan console saat Halftime">⇄ Tukar Sisi (A ↔ B)</button>
+        <button id="btn-reset-to-fiba" class="btn-action-main" title="Atur kuota timeout kedua tim sesuai regulasi babak FIBA (Q1-Q2: 2, Q3-Q4: 3, OT: 1)">⏱️ Reset TO FIBA</button>
         <button id="btn-history" class="btn-action-main">Riwayat (20)</button>
         <button id="btn-toggle-vis" class="btn-action-main btn-visibility">Scoreboard: Tampil</button>
         

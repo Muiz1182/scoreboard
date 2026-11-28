@@ -1,12 +1,15 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Dashboard Pertandingan - Basket Scoreboard Live</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800;900&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800;900&family=JetBrains+Mono:wght@700;800&display=swap"
+    rel="stylesheet">
   <style>
     :root {
       --bg: #070a12;
@@ -30,7 +33,11 @@
       --font-mono: 'JetBrains Mono', monospace;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
     body {
       background-color: var(--bg);
@@ -39,7 +46,7 @@
       min-height: 100vh;
       padding: 24px 16px 60px;
       -webkit-font-smoothing: antialiased;
-      background-image: 
+      background-image:
         radial-gradient(ellipse at 50% 0%, rgba(37, 99, 235, 0.08) 0%, transparent 60%),
         radial-gradient(ellipse at 100% 50%, rgba(245, 158, 11, 0.04) 0%, transparent 40%);
     }
@@ -378,8 +385,15 @@
     }
 
     @keyframes modal-pop {
-      0% { opacity: 0; transform: scale(0.96) translateY(8px); }
-      100% { opacity: 1; transform: scale(1) translateY(0); }
+      0% {
+        opacity: 0;
+        transform: scale(0.96) translateY(8px);
+      }
+
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
     }
 
     .modal-title {
@@ -474,8 +488,15 @@
     }
 
     @keyframes toast-in {
-      from { transform: translateY(10px); opacity: 0; }
-      to { transform: translateY(0); opacity: 1; }
+      from {
+        transform: translateY(10px);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
     }
 
     @media (max-width: 600px) {
@@ -483,21 +504,26 @@
         flex-direction: column;
         align-items: flex-start;
       }
+
       .header-actions {
         width: 100%;
       }
+
       .header-actions .btn {
         flex: 1;
       }
+
       .grid-2 {
         grid-template-columns: 1fr;
       }
+
       .matches-grid {
         grid-template-columns: 1fr;
       }
     }
   </style>
 </head>
+
 <body>
   <div class="container">
     <header>
@@ -518,7 +544,8 @@
     <div class="obs-quick-banner">
       <div class="obs-banner-info">
         <span style="font-size: 18px;">📺</span>
-        <span>Pasang overlay di OBS Studio sebagai <strong>Browser Source</strong> resolusi <strong>1920x1080</strong> latar transparan.</span>
+        <span>Pasang overlay di OBS Studio sebagai <strong>Browser Source</strong> resolusi <strong>1920x1080</strong>
+          latar transparan.</span>
       </div>
       <a href="/setup" class="btn btn-secondary" style="min-height: 36px; font-size: 12px;">Buka Setup Otomatis</a>
     </div>
@@ -544,7 +571,8 @@
 
         <div class="form-group">
           <label for="match-subtext">Teks Pita Bawah / Babak (Opsional)</label>
-          <input type="text" id="match-subtext" class="form-control" placeholder="Contoh: FINAL • PROBOLINGGO, BABAK PENYISIHAN (Default: nama turnamen)">
+          <input type="text" id="match-subtext" class="form-control"
+            placeholder="Contoh: FINAL • PROBOLINGGO, BABAK PENYISIHAN (Default: nama turnamen)">
         </div>
 
         <div class="grid-2">
@@ -561,7 +589,8 @@
             </div>
             <div class="form-group">
               <label>Warna Tim</label>
-              <input type="color" id="team-a-color" value="#dc2626" style="height: 38px; width: 100%; cursor: pointer; border-radius: var(--radius-sm); border: 1px solid var(--border);">
+              <input type="color" id="team-a-color" value="#dc2626"
+                style="height: 38px; width: 100%; cursor: pointer; border-radius: var(--radius-sm); border: 1px solid var(--border);">
             </div>
           </div>
 
@@ -578,7 +607,8 @@
             </div>
             <div class="form-group">
               <label>Warna Tim</label>
-              <input type="color" id="team-b-color" value="#2563eb" style="height: 38px; width: 100%; cursor: pointer; border-radius: var(--radius-sm); border: 1px solid var(--border);">
+              <input type="color" id="team-b-color" value="#2563eb"
+                style="height: 38px; width: 100%; cursor: pointer; border-radius: var(--radius-sm); border: 1px solid var(--border);">
             </div>
           </div>
         </div>
@@ -810,4 +840,5 @@
     loadMatches();
   </script>
 </body>
+
 </html>

@@ -167,6 +167,16 @@
       scoreboardRoot.classList.remove('is-hidden');
     }
 
+    // Tukar Sisi Lapangan (Halftime Swap Sides)
+    const centerModule = document.getElementById('center-two-tier');
+    if (centerModule) {
+      if (state.swapSides) {
+        centerModule.classList.add('sides-swapped');
+      } else {
+        centerModule.classList.remove('sides-swapped');
+      }
+    }
+
     // Skor & Animasi Denyut
     const newScoreA = state.scoreA || 0;
     const newScoreB = state.scoreB || 0;

@@ -64,6 +64,10 @@
     // Bar Bawah
     btnUndo: document.getElementById('btn-undo'),
     undoLabel: document.getElementById('undo-label'),
+    btnSwapSides: document.getElementById('btn-swap-sides'),
+    btnResetToFiba: document.getElementById('btn-reset-to-fiba'),
+    viewModeTabs: document.getElementById('view-mode-tabs'),
+    scoreboardGrid: document.querySelector('.scoreboard-grid'),
     btnHistory: document.getElementById('btn-history'),
     btnToggleVis: document.getElementById('btn-toggle-vis'),
     selectTheme: document.getElementById('select-theme'),
@@ -232,6 +236,20 @@
     els.btnPosNone.classList.toggle('active', state.possession === 'none');
     els.btnPosB.classList.toggle('active', state.possession === 'B');
 
+    // Swap Sides (Tukar Sisi Lapangan A ↔ B)
+    if (els.scoreboardGrid) {
+      els.scoreboardGrid.classList.toggle('sides-swapped', Boolean(state.swapSides));
+    }
+    if (els.btnSwapSides) {
+      if (state.swapSides) {
+        els.btnSwapSides.classList.add('active');
+        els.btnSwapSides.textContent = '⇄ Sisi Ditukar (B di Kiri, A di Kanan)';
+      } else {
+        els.btnSwapSides.classList.remove('active');
+        els.btnSwapSides.textContent = '⇄ Tukar Sisi (A ↔ B)';
+      }
+    }
+
     // Visibilitas Overlay
     if (state.visible === false) {
       els.btnToggleVis.classList.add('hidden-mode');
@@ -352,8 +370,62 @@
     if (type.startsWith('shotclock_')) return `Shot Clock ${type.replace('shotclock_', '')}`;
     if (type.startsWith('period_')) return 'Perubahan Periode';
     if (type.startsWith('possession_')) return `Bola untuk ${type.replace('possession_', '')}`;
+    if (type === 'swap_sides') return 'Tukar Sisi Lapangan';
+    if (type === 'reset_timeouts_fiba') return 'Reset Timeout Standar FIBA';
     if (type === 'reset_match') return 'Reset Pertandingan';
     return type;
+  }
+
+  // ==========================================
+  // MODE TAMPILAN OPERATOR (LENGKAP / TIMER / SCORER)
+  // ==========================================
+  function setViewMode(mode) {
+    document.body.classList.remove('mode-timer', 'mode-scorer');
+    if (mode === 'timer') document.body.classList.add('mode-timer');
+    else if (mode === 'scorer') document.body.classList.add('mode-scorer');
+
+    if (els.viewModeTabs) {
+      const tabs = els.viewModeTabs.querySelectorAll('.view-mode-tab');
+      tabs.forEach(tab => {
+        tab.classList.toggle('active', tab.dataset.mode === mode);
+      });
+    }
+
+    const url = new URL(window.location.href);
+    if (mode === 'all') url.searchParams.delete('mode');
+    else url.searchParams.set('mode', mode);
+    window.history.replaceState({}, '', url.toString());
+  }
+
+  if (els.viewModeTabs) {
+    els.viewModeTabs.addEventListener('click', (e) => {
+      const tab = e.target.closest('.view-mode-tab');
+      if (tab && tab.dataset.mode) {
+        setViewMode(tab.dataset.mode);
+      }
+    });
+  }
+
+  // Cek parameter ?mode=timer atau ?mode=scorer pada URL
+  const initialMode = new URLSearchParams(window.location.search).get('mode');
+  if (initialMode && ['timer', 'scorer'].includes(initialMode)) {
+    setViewMode(initialMode);
+  }
+
+  // Tukar Sisi Lapangan (Halftime Swap Sides)
+  if (els.btnSwapSides) {
+    els.btnSwapSides.addEventListener('click', () => {
+      socket.emit('action:swapsides', { matchId });
+    });
+  }
+
+  // Reset Timeout Standar FIBA
+  if (els.btnResetToFiba) {
+    els.btnResetToFiba.addEventListener('click', () => {
+      if (confirm('Reset kuota timeout tim sesuai aturan standar babak FIBA saat ini?')) {
+        socket.emit('action:reset_timeouts_fiba', { matchId });
+      }
+    });
   }
 
   // ==========================================

@@ -276,6 +276,16 @@ function setupSocketIO(io, sessionMiddleware) {
           state.shotClock.running = false;
           state.shotClock.startedAt = null;
 
+          // Penyesuaian kuota timeout standar FIBA:
+          // Babak 1 (Q1-Q2): 2 timeout, Babak 2 (Q3-Q4): 3 timeout, Overtime: 1 timeout
+          if (newPeriod === 3) {
+            state.timeoutsA = 3;
+            state.timeoutsB = 3;
+          } else if (newPeriod >= 5) {
+            state.timeoutsA = 1;
+            state.timeoutsB = 1;
+          }
+
           return state;
         },
         { type, value },
@@ -344,6 +354,39 @@ function setupSocketIO(io, sessionMiddleware) {
           return state;
         },
         { possession },
+        cb
+      );
+    });
+
+    // 7b. Aksi Tukar Sisi Lapangan (Swap Sides A <-> B)
+    socket.on('action:swapsides', ({ matchId }, cb) => {
+      handleMutation(
+        matchId,
+        'swap_sides',
+        (state) => {
+          state.swapSides = !state.swapSides;
+          return state;
+        },
+        null,
+        cb
+      );
+    });
+
+    // 7c. Aksi Reset Timeout Standar FIBA (Q1-Q2: 2, Q3-Q4: 3, OT: 1)
+    socket.on('action:reset_timeouts_fiba', ({ matchId }, cb) => {
+      handleMutation(
+        matchId,
+        'reset_timeouts_fiba',
+        (state) => {
+          const p = state.period || 1;
+          let quota = 2;
+          if (p >= 5) quota = 1;
+          else if (p >= 3) quota = 3;
+          state.timeoutsA = quota;
+          state.timeoutsB = quota;
+          return state;
+        },
+        null,
         cb
       );
     });

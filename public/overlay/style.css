@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&display=swap');
+
 /* ============================================================
    BASKET SCOREBOARD LIVE - DBL LIVE BROADCAST REPLICA
    Latar Belakang Transparan Penuh (1920x1080)
@@ -69,16 +71,16 @@ html, body {
    1. KOTAK SPONSOR (KIRI TERPISAH) - DUKUNG VIDEO & GAMBAR
    ============================================================ */
 .sponsor-card-box {
-  width: 145px;
-  height: 64px;
+  width: 136px;
+  height: 62px;
   background: #ffffff;
   border-radius: 8px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  padding: 4px 8px;
+  padding: 6px 10px;
   flex-shrink: 0;
 }
 
@@ -102,11 +104,12 @@ video.sponsor-media {
 }
 
 .sponsor-fallback-text {
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 900;
   color: #1e3a8a;
-  letter-spacing: 1px;
+  letter-spacing: 0.5px;
   font-style: italic;
+  font-family: 'Montserrat', system-ui, sans-serif;
 }
 
 /* ============================================================
@@ -115,91 +118,114 @@ video.sponsor-media {
 .main-score-module {
   display: flex;
   flex-direction: column;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
   border-radius: 8px;
   overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+/* Dukungan Tukar Sisi Lapangan (Halftime Swap Sides) */
+.main-score-module.sides-swapped .tier-top-row {
+  flex-direction: row-reverse;
+}
+.main-score-module.sides-swapped .team-side.team-a {
+  flex-direction: row-reverse;
+}
+.main-score-module.sides-swapped .team-side.team-b {
+  flex-direction: row-reverse;
+}
+.main-score-module.sides-swapped .tier-bottom-row {
+  flex-direction: row-reverse;
 }
 
 /* --- BARIS ATAS: TIM A - SKOR - TIM B --- */
 .tier-top-row {
   display: flex;
   align-items: stretch;
-  height: 56px;
-  background: #990000; /* Warna Merah Khas DBL */
+  height: 62px;
+  background: linear-gradient(180deg, #9b0000 0%, #7d0000 100%);
 }
 
 /* Sisi Tim */
 .team-side {
   display: flex;
   align-items: center;
-  min-width: 280px;
-  max-width: 320px;
+  width: 290px;
+  flex-shrink: 0;
 }
 
 .team-badge-box {
-  width: 56px;
-  height: 56px;
+  width: 50px;
+  height: 50px;
   background: #ffffff;
+  border-radius: 6px;
+  margin: 6px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  padding: 4px;
+  padding: 2px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
 }
 
 .team-badge-img {
-  max-width: 48px;
-  max-height: 48px;
+  max-width: 44px;
+  max-height: 44px;
   object-fit: contain;
 }
 
 .team-badge-fallback {
-  width: 42px;
-  height: 42px;
-  border-radius: 6px;
-  background: #e2e8f0;
+  width: 44px;
+  height: 44px;
+  border-radius: 4px;
+  background: #ffffff;
   color: #0f172a;
   font-weight: 900;
-  font-size: 18px;
+  font-size: 15px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid #cbd5e1;
+  letter-spacing: 0.5px;
+  font-family: 'Montserrat', system-ui, sans-serif;
 }
 
 .team-name-container {
   flex: 1;
-  padding: 0 12px;
+  padding: 0 10px;
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
+  overflow: hidden;
 }
 
 .team-name-label {
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 900;
   color: #ffffff;
   text-transform: uppercase;
-  letter-spacing: 0.3px;
-  line-height: 1.25;
+  letter-spacing: 0.4px;
+  line-height: 1.15;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  font-family: 'Montserrat', system-ui, sans-serif;
 }
 
 /* Kotak Skor Putih Angka Hitam */
 .score-box-white {
-  width: 68px;
+  width: 60px;
   background: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  border-left: 1px solid #e2e8f0;
-  border-right: 1px solid #e2e8f0;
+}
+
+.score-box-white.score-a {
+  border-right: 1.5px solid #e5e7eb;
 }
 
 .score-digits {
@@ -210,6 +236,7 @@ video.sponsor-media {
   line-height: 1;
   display: inline-block;
   transition: transform 0.2s ease, color 0.2s ease;
+  font-family: 'Montserrat', system-ui, sans-serif;
 }
 
 /* Animasi Pop Skor */
@@ -227,27 +254,31 @@ video.sponsor-media {
 .tier-bottom-row {
   display: flex;
   align-items: stretch;
-  height: 22px;
-  background: #fdfcf7; /* Warna Krem Bersih Khas DBL */
+  height: 20px;
+  background: #fdfbf7;
   border-top: 1px solid rgba(0, 0, 0, 0.08);
 }
 
 .sub-foul-block {
-  min-width: 140px;
-  background: #fdfcf7;
+  width: 140px;
+  background: #fdfbf7;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 5px;
   font-size: 11px;
   font-weight: 900;
   color: #000000;
   letter-spacing: 0.5px;
+  flex-shrink: 0;
+  font-family: 'Montserrat', system-ui, sans-serif;
 }
 
 .sub-foul-label {
-  color: #1f2937;
+  color: #111827;
   font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
 }
 
 .sub-foul-count {
@@ -279,11 +310,11 @@ video.sponsor-media {
 /* Ribbon Tengah (FINAL • JAKARTA) */
 .sub-center-ribbon {
   flex: 1;
-  background: #990000;
+  background: linear-gradient(180deg, #9b0000 0%, #7d0000 100%);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0 16px;
+  padding: 0 12px;
 }
 
 .event-ribbon-text {
@@ -293,16 +324,17 @@ video.sponsor-media {
   letter-spacing: 1px;
   text-transform: uppercase;
   white-space: nowrap;
+  font-family: 'Montserrat', system-ui, sans-serif;
 }
 
 /* ============================================================
    3. KOTAK CLOCK & PERIODE (KANAN TERPISAH)
    ============================================================ */
 .clock-period-card-box {
-  height: 64px;
-  background: #990000;
+  height: 62px;
+  background: linear-gradient(180deg, #9b0000 0%, #750000 100%);
   border-radius: 8px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
   display: flex;
   align-items: stretch;
   overflow: hidden;
@@ -311,11 +343,11 @@ video.sponsor-media {
 
 /* Game Clock Digits */
 .game-clock-section {
-  padding: 0 14px;
+  padding: 0 12px;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-width: 82px;
+  min-width: 80px;
 }
 
 .game-clock-digits {
@@ -325,7 +357,8 @@ video.sponsor-media {
   font-variant-numeric: tabular-nums;
   line-height: 1;
   letter-spacing: 0.5px;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  font-family: 'Montserrat', system-ui, sans-serif;
 }
 
 /* Period & Shot Clock Stack */
@@ -334,10 +367,10 @@ video.sponsor-media {
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  padding: 0 10px;
-  background: rgba(0, 0, 0, 0.15);
-  border-left: 1px solid rgba(255, 255, 255, 0.15);
-  min-width: 44px;
+  padding: 0 8px;
+  background: rgba(0, 0, 0, 0.12);
+  border-left: 1px solid rgba(255, 255, 255, 0.18);
+  min-width: 40px;
   gap: 2px;
 }
 
@@ -347,14 +380,16 @@ video.sponsor-media {
   color: #ffffff;
   letter-spacing: 0.5px;
   line-height: 1;
+  font-family: 'Montserrat', system-ui, sans-serif;
 }
 
 .shot-clock-text {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 900;
   color: #ffffff;
   font-variant-numeric: tabular-nums;
   line-height: 1;
+  font-family: 'Montserrat', system-ui, sans-serif;
 }
 
 /* Status Disconnect Pill */
