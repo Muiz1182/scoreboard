@@ -155,8 +155,20 @@
     // Status Siklus Pertandingan
     statusTabs: document.querySelectorAll('.btn-status-tab'),
     currentStatusChip: document.getElementById('current-status-display'),
-    currentStatusText: document.getElementById('current-status-text')
+    currentStatusText: document.getElementById('current-status-text'),
+
+    // Pratinjau Overlay
+    btnPreviewOverlay: document.getElementById('btn-preview-overlay'),
+    btnBottomPreview: document.getElementById('btn-bottom-preview')
   };
+
+  // Inisialisasi link tombol pratinjau overlay
+  if (els.btnPreviewOverlay) {
+    els.btnPreviewOverlay.href = `/overlay/${matchId}`;
+  }
+  if (els.btnBottomPreview) {
+    els.btnBottomPreview.href = `/overlay/${matchId}`;
+  }
 
   // State lokal
   let currentState = null;
