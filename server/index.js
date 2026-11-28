@@ -91,8 +91,11 @@ app.get('/control/:id', requireAuth, (req, res) => {
   res.sendFile(path.join(__dirname, '..', 'public', 'control', 'index.html'));
 });
 
-// Overlay bersifat read-only untuk Browser Source OBS
+// Overlay bersifat read-only untuk Browser Source OBS (tanpa cache agar selalu mutakhir)
 app.get('/overlay/:id', (req, res) => {
+  res.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  res.set('Pragma', 'no-cache');
+  res.set('Expires', '0');
   res.sendFile(path.join(__dirname, '..', 'public', 'overlay', 'index.html'));
 });
 

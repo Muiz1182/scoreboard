@@ -621,5 +621,10 @@
     }
   });
 
+  // Segarkan Halaman Overlay secara otomatis saat operator menekan tombol refresh dari console
+  socket.on('overlay:reload', () => {
+    window.location.reload(true);
+  });
+
   requestAnimationFrame(clockRenderLoop);
 })();

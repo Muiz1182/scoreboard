@@ -711,6 +711,20 @@
     els.btnFinalCardHide.addEventListener('click', () => sendFinalGraphic(false));
   }
 
+  // Tombol Refresh Layar OBS dari Jauh
+  const btnReloadObs = document.getElementById('btn-reload-obs');
+  if (btnReloadObs) {
+    btnReloadObs.addEventListener('click', () => {
+      socket.emit('action:reload_overlay', { matchId }, (res) => {
+        if (res && res.error) {
+          alert('Gagal me-refresh OBS: ' + res.error);
+        } else {
+          showToast('Sinyal refresh terkirim ke OBS Studio!');
+        }
+      });
+    });
+  }
+
   // ==========================================
   // EVENT LISTENERS TOMBOL KONTROL
   // ==========================================

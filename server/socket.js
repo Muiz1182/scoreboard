@@ -494,6 +494,13 @@ function setupSocketIO(io, sessionMiddleware) {
       );
     });
 
+    // 9b-3. Aksi Segarkan / Reload Tampilan Overlay OBS dari Jauh
+    socket.on('action:reload_overlay', ({ matchId }, cb) => {
+      if (!ensureAuth(cb)) return;
+      io.to(`match:${matchId}`).emit('overlay:reload');
+      if (cb) cb({ success: true });
+    });
+
     // 9c. Aksi Foul Pemain Individu
     socket.on('action:player_foul', async ({ matchId, playerId, delta, syncTeam = true }, cb) => {
       if (!ensureAuth(cb)) return;
