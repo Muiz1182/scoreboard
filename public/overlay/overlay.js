@@ -281,7 +281,8 @@
     if (!state) return;
 
     // Posisi Scoreboard (Atas ⬆ / Bawah ⬇)
-    const activePos = paramPos || state.position || 'top';
+    // Prioritas utama: state.position dari database & operator console secara real-time
+    const activePos = state.position || paramPos || 'top';
     if (activePos === 'bottom') {
       container.classList.remove('pos-top');
       container.classList.add('pos-bottom');
