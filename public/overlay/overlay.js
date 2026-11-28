@@ -90,7 +90,29 @@
     spotlightTeamName: document.getElementById('spotlight-team-name'),
     spotlightFoulDots: document.getElementById('spotlight-foul-dots'),
     spotlightFoulBadge: document.getElementById('spotlight-foul-badge'),
-    spotlightPlayerPoints: document.getElementById('spotlight-player-points')
+    spotlightPlayerPoints: document.getElementById('spotlight-player-points'),
+
+    // Grafis Card Skor Akhir Pertandingan (Final Score Center Card)
+    finalContainer: document.getElementById('final-graphic-container'),
+    finalCardTitle: document.getElementById('final-card-title'),
+    finalCardSubtitle: document.getElementById('final-card-subtitle'),
+    finalCardVenue: document.getElementById('final-card-venue'),
+
+    finalColA: document.getElementById('final-col-a'),
+    finalTeamAName: document.getElementById('final-team-a-name'),
+    finalTeamALogo: document.getElementById('final-team-a-logo'),
+    finalTeamAFallback: document.getElementById('final-team-a-fallback'),
+    finalTeamAScore: document.getElementById('final-team-a-score'),
+    finalTeamAMeta: document.getElementById('final-team-a-meta'),
+    finalWinnerA: document.getElementById('final-winner-a'),
+
+    finalColB: document.getElementById('final-col-b'),
+    finalTeamBName: document.getElementById('final-team-b-name'),
+    finalTeamBLogo: document.getElementById('final-team-b-logo'),
+    finalTeamBFallback: document.getElementById('final-team-b-fallback'),
+    finalTeamBScore: document.getElementById('final-team-b-score'),
+    finalTeamBMeta: document.getElementById('final-team-b-meta'),
+    finalWinnerB: document.getElementById('final-winner-b')
   };
 
   let currentClockState = { running: false, startedAt: null, remainingMs: 600000 };
@@ -211,6 +233,8 @@
       if (els.introLtAName) els.introLtAName.textContent = nameA;
       if (els.introTeamAFallback) els.introTeamAFallback.textContent = shortA;
       if (els.introLtAFallback) els.introLtAFallback.textContent = shortA;
+      if (els.finalTeamAName) els.finalTeamAName.textContent = nameA;
+      if (els.finalTeamAFallback) els.finalTeamAFallback.textContent = shortA;
 
       if (teamA.logo_path) {
         els.teamALogo.src = teamA.logo_path;
@@ -227,6 +251,11 @@
           els.introLtALogo.style.display = 'block';
           if (els.introLtAFallback) els.introLtAFallback.style.display = 'none';
         }
+        if (els.finalTeamALogo) {
+          els.finalTeamALogo.src = teamA.logo_path;
+          els.finalTeamALogo.style.display = 'block';
+          if (els.finalTeamAFallback) els.finalTeamAFallback.style.display = 'none';
+        }
       } else {
         els.teamALogo.style.display = 'none';
         els.teamAFallback.style.display = 'flex';
@@ -235,6 +264,8 @@
         if (els.introTeamAFallback) els.introTeamAFallback.style.display = 'flex';
         if (els.introLtALogo) els.introLtALogo.style.display = 'none';
         if (els.introLtAFallback) els.introLtAFallback.style.display = 'flex';
+        if (els.finalTeamALogo) els.finalTeamALogo.style.display = 'none';
+        if (els.finalTeamAFallback) els.finalTeamAFallback.style.display = 'flex';
       }
     }
 
@@ -249,6 +280,8 @@
       if (els.introLtBName) els.introLtBName.textContent = nameB;
       if (els.introTeamBFallback) els.introTeamBFallback.textContent = shortB;
       if (els.introLtBFallback) els.introLtBFallback.textContent = shortB;
+      if (els.finalTeamBName) els.finalTeamBName.textContent = nameB;
+      if (els.finalTeamBFallback) els.finalTeamBFallback.textContent = shortB;
 
       if (teamB.logo_path) {
         els.teamBLogo.src = teamB.logo_path;
@@ -265,6 +298,11 @@
           els.introLtBLogo.style.display = 'block';
           if (els.introLtBFallback) els.introLtBFallback.style.display = 'none';
         }
+        if (els.finalTeamBLogo) {
+          els.finalTeamBLogo.src = teamB.logo_path;
+          els.finalTeamBLogo.style.display = 'block';
+          if (els.finalTeamBFallback) els.finalTeamBFallback.style.display = 'none';
+        }
       } else {
         els.teamBLogo.style.display = 'none';
         els.teamBFallback.style.display = 'flex';
@@ -273,6 +311,8 @@
         if (els.introTeamBFallback) els.introTeamBFallback.style.display = 'flex';
         if (els.introLtBLogo) els.introLtBLogo.style.display = 'none';
         if (els.introLtBFallback) els.introLtBFallback.style.display = 'flex';
+        if (els.finalTeamBLogo) els.finalTeamBLogo.style.display = 'none';
+        if (els.finalTeamBFallback) els.finalTeamBFallback.style.display = 'flex';
       }
     }
   }
@@ -319,20 +359,52 @@
       const venueText = state.introGraphic.venue || 'SIARAN LANGSUNG';
       if (els.introCardVenue) els.introCardVenue.textContent = venueText;
       if (els.introLtVenue) els.introLtVenue.textContent = venueText;
-
-      // Sembunyikan scoreboard reguler saat kartu tengah tampil agar tampilan bersih
-      if (mode === 'matchup') {
-        scoreboardRoot.classList.add('is-hidden');
-      } else if (state.visible !== false) {
-        scoreboardRoot.classList.remove('is-hidden');
-      }
     } else {
       if (els.introContainer) els.introContainer.classList.add('is-hidden');
-      if (state.visible === false) {
-        scoreboardRoot.classList.add('is-hidden');
+    }
+
+    // Grafis Card Skor Akhir Pertandingan (Final Score Center Card)
+    if (state.finalGraphic && state.finalGraphic.visible) {
+      if (els.finalContainer) els.finalContainer.classList.remove('is-hidden');
+      if (els.finalCardTitle) els.finalCardTitle.textContent = state.finalGraphic.title || 'FINAL SCORE';
+      if (els.finalCardSubtitle) els.finalCardSubtitle.textContent = state.finalGraphic.subtitle || 'HASIL AKHIR PERTANDINGAN';
+      if (els.finalCardVenue) els.finalCardVenue.textContent = state.finalGraphic.venue || 'SIARAN LANGSUNG PERTANDINGAN';
+
+      const scA = state.scoreA || 0;
+      const scB = state.scoreB || 0;
+      if (els.finalTeamAScore) els.finalTeamAScore.textContent = scA;
+      if (els.finalTeamBScore) els.finalTeamBScore.textContent = scB;
+      if (els.finalTeamAMeta) els.finalTeamAMeta.textContent = `FOULS: ${state.foulsA || 0}`;
+      if (els.finalTeamBMeta) els.finalTeamBMeta.textContent = `FOULS: ${state.foulsB || 0}`;
+
+      if (scA > scB) {
+        if (els.finalWinnerA) els.finalWinnerA.style.display = 'inline-flex';
+        if (els.finalColA) els.finalColA.classList.add('is-winner');
+        if (els.finalWinnerB) els.finalWinnerB.style.display = 'none';
+        if (els.finalColB) els.finalColB.classList.remove('is-winner');
+      } else if (scB > scA) {
+        if (els.finalWinnerB) els.finalWinnerB.style.display = 'inline-flex';
+        if (els.finalColB) els.finalColB.classList.add('is-winner');
+        if (els.finalWinnerA) els.finalWinnerA.style.display = 'none';
+        if (els.finalColA) els.finalColA.classList.remove('is-winner');
       } else {
-        scoreboardRoot.classList.remove('is-hidden');
+        if (els.finalWinnerA) els.finalWinnerA.style.display = 'none';
+        if (els.finalColA) els.finalColA.classList.remove('is-winner');
+        if (els.finalWinnerB) els.finalWinnerB.style.display = 'none';
+        if (els.finalColB) els.finalColB.classList.remove('is-winner');
       }
+    } else {
+      if (els.finalContainer) els.finalContainer.classList.add('is-hidden');
+    }
+
+    // Visibilitas Scoreboard Utama
+    const isOverlayCenterActive = (state.introGraphic && state.introGraphic.visible && state.introGraphic.mode === 'matchup') ||
+                                  (state.finalGraphic && state.finalGraphic.visible);
+
+    if (state.visible === false || isOverlayCenterActive) {
+      scoreboardRoot.classList.add('is-hidden');
+    } else {
+      scoreboardRoot.classList.remove('is-hidden');
     }
 
     // Spotlight Pemain (Individual Fouls & Stats)

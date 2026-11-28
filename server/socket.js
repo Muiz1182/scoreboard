@@ -474,6 +474,26 @@ function setupSocketIO(io, sessionMiddleware) {
       );
     });
 
+    // 9b-2. Aksi Grafis Card Skor Akhir Pertandingan (Final Score Center Card)
+    socket.on('action:final_graphic', ({ matchId, visible, title, subtitle, venue }, cb) => {
+      handleMutation(
+        matchId,
+        'final_graphic',
+        (state) => {
+          if (!state.finalGraphic) {
+            state.finalGraphic = { visible: false, title: 'FINAL SCORE', subtitle: 'HASIL AKHIR PERTANDINGAN', venue: '' };
+          }
+          if (visible !== undefined) state.finalGraphic.visible = Boolean(visible);
+          if (title !== undefined) state.finalGraphic.title = String(title).trim();
+          if (subtitle !== undefined) state.finalGraphic.subtitle = String(subtitle).trim();
+          if (venue !== undefined) state.finalGraphic.venue = String(venue).trim();
+          return state;
+        },
+        { visible, title, subtitle, venue },
+        cb
+      );
+    });
+
     // 9c. Aksi Foul Pemain Individu
     socket.on('action:player_foul', async ({ matchId, playerId, delta, syncTeam = true }, cb) => {
       if (!ensureAuth(cb)) return;

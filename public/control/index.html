@@ -389,6 +389,20 @@
       background: linear-gradient(180deg, #dc2626, #b91c1c);
     }
 
+    .final-header-gold {
+      background: linear-gradient(90deg, #78350f, #b45309, #d97706) !important;
+    }
+
+    .btn-final-show {
+      background: linear-gradient(180deg, #d97706, #b45309) !important;
+      color: #ffffff !important;
+      box-shadow: 0 2px 8px rgba(217, 119, 6, 0.4) !important;
+    }
+
+    .btn-final-show:hover {
+      background: linear-gradient(180deg, #f59e0b, #d97706) !important;
+    }
+
     .btn-intro-hide {
       background: rgba(255, 255, 255, 0.08);
       color: var(--text-muted);
@@ -1738,6 +1752,49 @@
             <span>Sembunyikan Intro (Off-Air)</span>
           </button>
           <span id="intro-feedback-msg" class="intro-feedback-msg"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL GRAFIS CARD SKOR AKHIR PERTANDINGAN (FINAL SCORE CARD) -->
+    <div class="intro-control-card final-control-card" id="final-control-card">
+      <div class="intro-control-header final-header-gold">
+        <div class="intro-header-left">
+          <span class="intro-icon">🏆</span>
+          <span class="intro-title">Tayangan Card Skor Akhir (Final Score Center Card)</span>
+        </div>
+        <div class="intro-status-badge" id="final-live-status">
+          <span class="status-indicator-dot"></span>
+          <span id="final-status-text">OFF-AIR</span>
+        </div>
+      </div>
+
+      <div class="intro-control-body">
+        <div class="intro-inputs-row">
+          <div class="intro-input-group">
+            <label for="final-input-title">Judul Card:</label>
+            <input type="text" id="final-input-title" class="intro-field" placeholder="Contoh: FINAL SCORE">
+          </div>
+          <div class="intro-input-group">
+            <label for="final-input-subtitle">Subjudul / Status:</label>
+            <input type="text" id="final-input-subtitle" class="intro-field" placeholder="Contoh: HASIL AKHIR PERTANDINGAN">
+          </div>
+          <div class="intro-input-group">
+            <label for="final-input-venue">Lokasi / Venue:</label>
+            <input type="text" id="final-input-venue" class="intro-field" placeholder="Contoh: GOR SASANA KRIDA • RESMI">
+          </div>
+        </div>
+
+        <div class="intro-actions-row">
+          <button type="button" id="btn-final-card-show" class="btn-intro btn-final-show" title="Tampilkan Card Skor Akhir besar di tengah layar siaran overlay OBS">
+            <span>🏆</span>
+            <span>Tayangkan Card Skor Akhir (Tengah)</span>
+          </button>
+          <button type="button" id="btn-final-card-hide" class="btn-intro btn-intro-hide" title="Sembunyikan Card Skor Akhir dari layar broadcast">
+            <span>⏹</span>
+            <span>Sembunyikan Skor Akhir (Off-Air)</span>
+          </button>
+          <span id="final-feedback-msg" class="intro-feedback-msg"></span>
         </div>
       </div>
     </div>

@@ -91,6 +91,16 @@
     btnIntroHide: document.getElementById('btn-intro-hide'),
     introFeedbackMsg: document.getElementById('intro-feedback-msg'),
 
+    // Grafis Card Skor Akhir Pertandingan
+    finalLiveStatus: document.getElementById('final-live-status'),
+    finalStatusText: document.getElementById('final-status-text'),
+    finalInputTitle: document.getElementById('final-input-title'),
+    finalInputSubtitle: document.getElementById('final-input-subtitle'),
+    finalInputVenue: document.getElementById('final-input-venue'),
+    btnFinalCardShow: document.getElementById('btn-final-card-show'),
+    btnFinalCardHide: document.getElementById('btn-final-card-hide'),
+    finalFeedbackMsg: document.getElementById('final-feedback-msg'),
+
     // Modals
     modalEditTeam: document.getElementById('modal-edit-team'),
     formEditTeam: document.getElementById('form-edit-team'),
@@ -418,6 +428,29 @@
       }
     }
 
+    // Grafis Card Skor Akhir (Final Score Center Card)
+    if (els.finalLiveStatus && els.finalStatusText) {
+      if (state.finalGraphic && state.finalGraphic.visible) {
+        els.finalLiveStatus.classList.add('live');
+        els.finalStatusText.textContent = '🔴 FINAL CARD ON-AIR';
+      } else {
+        els.finalLiveStatus.classList.remove('live');
+        els.finalStatusText.textContent = 'OFF-AIR';
+      }
+    }
+
+    if (state.finalGraphic) {
+      if (els.finalInputTitle && !els.finalInputTitle.matches(':focus') && state.finalGraphic.title !== undefined) {
+        els.finalInputTitle.value = state.finalGraphic.title;
+      }
+      if (els.finalInputSubtitle && !els.finalInputSubtitle.matches(':focus') && state.finalGraphic.subtitle !== undefined) {
+        els.finalInputSubtitle.value = state.finalGraphic.subtitle;
+      }
+      if (els.finalInputVenue && !els.finalInputVenue.matches(':focus') && state.finalGraphic.venue !== undefined) {
+        els.finalInputVenue.value = state.finalGraphic.venue;
+      }
+    }
+
     // Posisi Scoreboard (Atas / Bawah)
     if (els.btnTogglePos) {
       const isBottom = state.position === 'bottom';
@@ -644,6 +677,40 @@
     els.btnIntroHide.addEventListener('click', () => sendIntroGraphic(false));
   }
 
+  // Grafis Card Skor Akhir (Final Score Center Card)
+  function sendFinalGraphic(visible) {
+    const title = els.finalInputTitle ? els.finalInputTitle.value.trim() : 'FINAL SCORE';
+    const subtitle = els.finalInputSubtitle ? els.finalInputSubtitle.value.trim() : 'HASIL AKHIR PERTANDINGAN';
+    const venue = els.finalInputVenue ? els.finalInputVenue.value.trim() : '';
+
+    socket.emit('action:final_graphic', {
+      matchId,
+      visible,
+      title: title || 'FINAL SCORE',
+      subtitle: subtitle || 'HASIL AKHIR PERTANDINGAN',
+      venue
+    }, (res) => {
+      if (res && res.error) {
+        alert(res.error);
+        return;
+      }
+      if (els.finalFeedbackMsg) {
+        els.finalFeedbackMsg.textContent = visible
+          ? '✓ Card Skor Akhir Aktif di Layar!'
+          : '✓ Card Skor Akhir Selesai (Off-Air)';
+        els.finalFeedbackMsg.style.display = 'inline-block';
+        setTimeout(() => { els.finalFeedbackMsg.style.display = 'none'; }, 2500);
+      }
+    });
+  }
+
+  if (els.btnFinalCardShow) {
+    els.btnFinalCardShow.addEventListener('click', () => sendFinalGraphic(true));
+  }
+  if (els.btnFinalCardHide) {
+    els.btnFinalCardHide.addEventListener('click', () => sendFinalGraphic(false));
+  }
+
   // ==========================================
   // EVENT LISTENERS TOMBOL KONTROL
   // ==========================================
@@ -819,6 +886,13 @@
           const doSwap = confirm('Status diubah ke Half-Time.\nApakah Anda juga ingin sekaligus Menukar Sisi Lapangan (A ↔ B)?');
           if (doSwap) {
             socket.emit('action:swapsides', { matchId });
+          }
+        }
+
+        if (targetStatus === 'final' && currentState && (!currentState.finalGraphic || !currentState.finalGraphic.visible)) {
+          const doShowFinal = confirm('Status diubah ke Final.\nApakah Anda ingin langsung menayangkan Card Skor Akhir di tengah layar overlay OBS?');
+          if (doShowFinal) {
+            sendFinalGraphic(true);
           }
         }
 

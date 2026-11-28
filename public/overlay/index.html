@@ -199,6 +199,71 @@
     </div>
 
     <!-- ============================================================ -->
+    <!-- 4b. GRAFIS CARD SKOR AKHIR PERTANDINGAN (FINAL SCORE CARD) -->
+    <!-- ============================================================ -->
+    <div id="final-graphic-container" class="final-graphic-container is-hidden">
+      <div class="final-score-card">
+        <!-- Header Event & Status -->
+        <div class="final-card-header">
+          <div class="final-card-badge">
+            <span class="final-trophy-icon">🏆</span>
+            <span id="final-card-title">FINAL SCORE</span>
+          </div>
+          <div class="final-card-subtitle" id="final-card-subtitle">HASIL AKHIR PERTANDINGAN</div>
+        </div>
+
+        <!-- Body Perbandingan Skor Akhir -->
+        <div class="final-card-body">
+          <!-- Tim A -->
+          <div class="final-team-col final-team-a" id="final-col-a">
+            <div class="final-winner-tag" id="final-winner-a" style="display: none;">
+              <span>👑</span>
+              <span>WINNER</span>
+            </div>
+            <div class="final-team-logo-box">
+              <img id="final-team-a-logo" src="" alt="Logo A" class="final-team-img" style="display: none;">
+              <div id="final-team-a-fallback" class="final-team-fallback">A</div>
+            </div>
+            <div class="final-team-name" id="final-team-a-name">TIM A</div>
+            <div class="final-team-score" id="final-team-a-score">0</div>
+            <div class="final-team-meta" id="final-team-a-meta">FOULS: 0</div>
+          </div>
+
+          <!-- Divider Center Final -->
+          <div class="final-center-col">
+            <div class="final-status-pill">FULL TIME</div>
+            <div class="final-vs-symbol">:</div>
+            <div class="final-match-stamp" id="final-match-stamp">OFFICIAL RESULT</div>
+          </div>
+
+          <!-- Tim B -->
+          <div class="final-team-col final-team-b" id="final-col-b">
+            <div class="final-winner-tag" id="final-winner-b" style="display: none;">
+              <span>👑</span>
+              <span>WINNER</span>
+            </div>
+            <div class="final-team-logo-box">
+              <img id="final-team-b-logo" src="" alt="Logo B" class="final-team-img" style="display: none;">
+              <div id="final-team-b-fallback" class="final-team-fallback">B</div>
+            </div>
+            <div class="final-team-name" id="final-team-b-name">TIM B</div>
+            <div class="final-team-score" id="final-team-b-score">0</div>
+            <div class="final-team-meta" id="final-team-b-meta">FOULS: 0</div>
+          </div>
+        </div>
+
+        <!-- Footer Info / Lokasi & Sponsor -->
+        <div class="final-card-footer">
+          <div class="final-footer-venue">
+            <span>📍</span>
+            <span id="final-card-venue">SIARAN LANGSUNG PERTANDINGAN</span>
+          </div>
+          <div class="final-footer-tag">BASKETBALL LIVE BROADCAST</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================ -->
     <!-- 5. SPOTLIGHT PEMAIN (INDIVIDUAL FOULS & STATS LOWER THIRD) -->
     <!-- ============================================================ -->
     <div id="player-spotlight-box" class="player-spotlight-box is-hidden">

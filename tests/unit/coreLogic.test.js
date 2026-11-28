@@ -33,6 +33,9 @@ describe('Unit Tests: Logika Inti Scoreboard Basket', () => {
     assert.ok(state.introGraphic);
     assert.strictEqual(state.introGraphic.visible, false);
     assert.strictEqual(state.introGraphic.mode, 'matchup');
+    assert.ok(state.finalGraphic);
+    assert.strictEqual(state.finalGraphic.visible, false);
+    assert.strictEqual(state.finalGraphic.title, 'FINAL SCORE');
   });
 
   it('skor tidak boleh menjadi negatif saat dikurangi', () => {

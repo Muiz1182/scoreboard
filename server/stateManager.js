@@ -41,6 +41,12 @@ function getDefaultScoreboardState() {
       subtitle: '',
       venue: ''
     },
+    finalGraphic: {
+      visible: false,
+      title: 'FINAL SCORE',
+      subtitle: 'HASIL AKHIR PERTANDINGAN',
+      venue: ''
+    },
     playerSpotlight: {
       visible: false,
       player: null // { id, nama, nomor, teamNama, teamSisi, fouls, points }
