@@ -52,7 +52,32 @@
     // Clock & Period Box
     gameClock: document.getElementById('game-clock'),
     periodDisplay: document.getElementById('period-display'),
-    shotClockDisplay: document.getElementById('shot-clock-display')
+    shotClockDisplay: document.getElementById('shot-clock-display'),
+
+    // Grafis Intro Sebelum Pertandingan (Matchup Card & Lower Third)
+    introContainer: document.getElementById('intro-graphic-container'),
+    introCardMode: document.getElementById('intro-card-mode'),
+    introLtMode: document.getElementById('intro-lowerthird-mode'),
+    introCardTitle: document.getElementById('intro-card-title'),
+    introCardSubtitle: document.getElementById('intro-card-subtitle'),
+    introCardVenue: document.getElementById('intro-card-venue'),
+    introLtTitle: document.getElementById('intro-lt-title'),
+    introLtVenue: document.getElementById('intro-lt-venue'),
+
+    // Matchup Tim Elements
+    introTeamAName: document.getElementById('intro-team-a-name'),
+    introTeamALogo: document.getElementById('intro-team-a-logo'),
+    introTeamAFallback: document.getElementById('intro-team-a-fallback'),
+    introTeamBName: document.getElementById('intro-team-b-name'),
+    introTeamBLogo: document.getElementById('intro-team-b-logo'),
+    introTeamBFallback: document.getElementById('intro-team-b-fallback'),
+
+    introLtAName: document.getElementById('intro-lt-a-name'),
+    introLtALogo: document.getElementById('intro-lt-a-logo'),
+    introLtAFallback: document.getElementById('intro-lt-a-fallback'),
+    introLtBName: document.getElementById('intro-lt-b-name'),
+    introLtBLogo: document.getElementById('intro-lt-b-logo'),
+    introLtBFallback: document.getElementById('intro-lt-b-fallback')
   };
 
   let currentClockState = { running: false, startedAt: null, remainingMs: 600000 };
@@ -130,30 +155,78 @@
     const teamB = teams.find((t) => t.sisi === 'B') || teams[1];
 
     if (teamA) {
-      els.teamAName.textContent = teamA.nama || teamA.singkatan;
-      els.teamAFallback.textContent = (teamA.singkatan || teamA.nama || 'A').substring(0, 3);
+      const nameA = teamA.nama || teamA.singkatan || 'TIM A';
+      const shortA = (teamA.singkatan || teamA.nama || 'A').substring(0, 3);
+
+      els.teamAName.textContent = nameA;
+      els.teamAFallback.textContent = shortA;
+
+      if (els.introTeamAName) els.introTeamAName.textContent = nameA;
+      if (els.introLtAName) els.introLtAName.textContent = nameA;
+      if (els.introTeamAFallback) els.introTeamAFallback.textContent = shortA;
+      if (els.introLtAFallback) els.introLtAFallback.textContent = shortA;
 
       if (teamA.logo_path) {
         els.teamALogo.src = teamA.logo_path;
         els.teamALogo.style.display = 'block';
         els.teamAFallback.style.display = 'none';
+
+        if (els.introTeamALogo) {
+          els.introTeamALogo.src = teamA.logo_path;
+          els.introTeamALogo.style.display = 'block';
+          if (els.introTeamAFallback) els.introTeamAFallback.style.display = 'none';
+        }
+        if (els.introLtALogo) {
+          els.introLtALogo.src = teamA.logo_path;
+          els.introLtALogo.style.display = 'block';
+          if (els.introLtAFallback) els.introLtAFallback.style.display = 'none';
+        }
       } else {
         els.teamALogo.style.display = 'none';
         els.teamAFallback.style.display = 'flex';
+
+        if (els.introTeamALogo) els.introTeamALogo.style.display = 'none';
+        if (els.introTeamAFallback) els.introTeamAFallback.style.display = 'flex';
+        if (els.introLtALogo) els.introLtALogo.style.display = 'none';
+        if (els.introLtAFallback) els.introLtAFallback.style.display = 'flex';
       }
     }
 
     if (teamB) {
-      els.teamBName.textContent = teamB.nama || teamB.singkatan;
-      els.teamBFallback.textContent = (teamB.singkatan || teamB.nama || 'B').substring(0, 3);
+      const nameB = teamB.nama || teamB.singkatan || 'TIM B';
+      const shortB = (teamB.singkatan || teamB.nama || 'B').substring(0, 3);
+
+      els.teamBName.textContent = nameB;
+      els.teamBFallback.textContent = shortB;
+
+      if (els.introTeamBName) els.introTeamBName.textContent = nameB;
+      if (els.introLtBName) els.introLtBName.textContent = nameB;
+      if (els.introTeamBFallback) els.introTeamBFallback.textContent = shortB;
+      if (els.introLtBFallback) els.introLtBFallback.textContent = shortB;
 
       if (teamB.logo_path) {
         els.teamBLogo.src = teamB.logo_path;
         els.teamBLogo.style.display = 'block';
         els.teamBFallback.style.display = 'none';
+
+        if (els.introTeamBLogo) {
+          els.introTeamBLogo.src = teamB.logo_path;
+          els.introTeamBLogo.style.display = 'block';
+          if (els.introTeamBFallback) els.introTeamBFallback.style.display = 'none';
+        }
+        if (els.introLtBLogo) {
+          els.introLtBLogo.src = teamB.logo_path;
+          els.introLtBLogo.style.display = 'block';
+          if (els.introLtBFallback) els.introLtBFallback.style.display = 'none';
+        }
       } else {
         els.teamBLogo.style.display = 'none';
         els.teamBFallback.style.display = 'flex';
+
+        if (els.introTeamBLogo) els.introTeamBLogo.style.display = 'none';
+        if (els.introTeamBFallback) els.introTeamBFallback.style.display = 'flex';
+        if (els.introLtBLogo) els.introLtBLogo.style.display = 'none';
+        if (els.introLtBFallback) els.introLtBFallback.style.display = 'flex';
       }
     }
   }
@@ -161,10 +234,52 @@
   function applyState(state) {
     if (!state) return;
 
-    if (state.visible === false) {
-      scoreboardRoot.classList.add('is-hidden');
+    // Grafis Intro Pertandingan (Matchup Card / Lower Third)
+    if (state.introGraphic && state.introGraphic.visible) {
+      if (els.introContainer) els.introContainer.classList.remove('is-hidden');
+      const mode = state.introGraphic.mode || 'matchup';
+      if (mode === 'lowerthird') {
+        if (els.introCardMode) els.introCardMode.style.display = 'none';
+        if (els.introLtMode) els.introLtMode.style.display = 'flex';
+      } else {
+        if (els.introCardMode) els.introCardMode.style.display = 'flex';
+        if (els.introLtMode) els.introLtMode.style.display = 'none';
+      }
+
+      const titleText = state.introGraphic.title || 'MATCH PREVIEW';
+      if (els.introCardTitle) els.introCardTitle.textContent = titleText;
+      if (els.introLtTitle) els.introLtTitle.textContent = titleText;
+
+      if (state.introGraphic.subtitle) {
+        if (els.introCardSubtitle) {
+          els.introCardSubtitle.style.display = 'block';
+          els.introCardSubtitle.textContent = state.introGraphic.subtitle;
+        }
+      } else if (els.introCardSubtitle) {
+        els.introCardSubtitle.style.display = 'none';
+      }
+
+      const venueText = state.introGraphic.venue || 'SIARAN LANGSUNG';
+      if (els.introCardVenue) els.introCardVenue.textContent = venueText;
+      if (els.introLtVenue) els.introLtVenue.textContent = venueText;
+
+      // Sembunyikan scoreboard reguler saat kartu tengah tampil agar tampilan bersih
+      if (mode === 'matchup') {
+        scoreboardRoot.classList.add('is-hidden');
+      } else if (state.visible !== false) {
+        scoreboardRoot.classList.remove('is-hidden');
+      }
     } else {
-      scoreboardRoot.classList.remove('is-hidden');
+      if (els.introContainer) els.introContainer.classList.add('is-hidden');
+      if (state.visible === false) {
+        scoreboardRoot.classList.add('is-hidden');
+      } else {
+        scoreboardRoot.classList.remove('is-hidden');
+      }
+    }
+
+    if (state.visible === false && (!state.introGraphic || !state.introGraphic.visible)) {
+      scoreboardRoot.classList.add('is-hidden');
     }
 
     // Tukar Sisi Lapangan (Halftime Swap Sides)

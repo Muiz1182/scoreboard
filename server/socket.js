@@ -424,6 +424,27 @@ function setupSocketIO(io, sessionMiddleware) {
       );
     });
 
+    // 9b. Aksi Grafis Intro Sebelum Pertandingan (Matchup Card Preview / Lower Third)
+    socket.on('action:intro_graphic', ({ matchId, visible, mode, title, subtitle, venue }, cb) => {
+      handleMutation(
+        matchId,
+        'intro_graphic',
+        (state) => {
+          if (!state.introGraphic) {
+            state.introGraphic = { visible: false, mode: 'matchup', title: 'MATCH PREVIEW', subtitle: '', venue: '' };
+          }
+          if (visible !== undefined) state.introGraphic.visible = Boolean(visible);
+          if (mode && ['matchup', 'lowerthird'].includes(mode)) state.introGraphic.mode = mode;
+          if (title !== undefined) state.introGraphic.title = String(title).trim();
+          if (subtitle !== undefined) state.introGraphic.subtitle = String(subtitle).trim();
+          if (venue !== undefined) state.introGraphic.venue = String(venue).trim();
+          return state;
+        },
+        { visible, mode, title, subtitle, venue },
+        cb
+      );
+    });
+
     // 10. Undo Aksi Terakhir
     socket.on('action:undo', async ({ matchId }, cb) => {
       if (!ensureAuth(cb)) return;

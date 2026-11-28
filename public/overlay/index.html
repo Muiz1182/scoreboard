@@ -26,7 +26,7 @@
       </div>
 
       <!-- 2. BILAH UTAMA SCOREBOARD (TENGAH) -->
-      <div class="main-score-module">
+      <div class="main-score-module" id="center-two-tier">
         
         <!-- BARIS ATAS: TIM A - SKOR - TIM B -->
         <div class="tier-top-row">
@@ -104,6 +104,95 @@
         <div class="period-shot-section">
           <span id="period-display" class="period-text">Q3</span>
           <span id="shot-clock-display" class="shot-clock-text">18</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- 4. GRAFIS INTRO SEBELUM PERTANDINGAN (MATCHUP / LOWER THIRD) -->
+    <!-- ============================================================ -->
+    <div id="intro-graphic-container" class="intro-graphic-container is-hidden">
+      
+      <!-- MODE A: MATCHUP CARD (TENGAH / LAYAR PENUH) -->
+      <div id="intro-card-mode" class="intro-matchup-card">
+        <!-- Header Event -->
+        <div class="intro-card-header">
+          <div class="intro-card-event-badge">
+            <span id="intro-card-title">BABAK FINAL • DBL INDONESIA</span>
+          </div>
+          <div class="intro-card-subtitle" id="intro-card-subtitle" style="display: none;"></div>
+        </div>
+
+        <!-- Body Pertarungan Tim (Matchup Body) -->
+        <div class="intro-card-body">
+          <!-- Tim A -->
+          <div class="intro-team-col intro-team-a">
+            <div class="intro-team-badge-box">
+              <img id="intro-team-a-logo" src="" alt="Logo A" class="intro-team-img" style="display: none;">
+              <div id="intro-team-a-fallback" class="intro-team-fallback">A</div>
+            </div>
+            <div class="intro-team-name" id="intro-team-a-name">TIM TUAN RUMAH</div>
+            <div class="intro-team-tag">TUAN RUMAH</div>
+          </div>
+
+          <!-- Divider VS Center -->
+          <div class="intro-vs-col">
+            <div class="intro-vs-shield">
+              <span class="intro-vs-text">VS</span>
+            </div>
+          </div>
+
+          <!-- Tim B -->
+          <div class="intro-team-col intro-team-b">
+            <div class="intro-team-badge-box">
+              <img id="intro-team-b-logo" src="" alt="Logo B" class="intro-team-img" style="display: none;">
+              <div id="intro-team-b-fallback" class="intro-team-fallback">B</div>
+            </div>
+            <div class="intro-team-name" id="intro-team-b-name">TIM TAMU</div>
+            <div class="intro-team-tag">TIM TAMU</div>
+          </div>
+        </div>
+
+        <!-- Footer Info / Lokasi -->
+        <div class="intro-card-footer" id="intro-card-footer">
+          <span class="intro-venue-icon">📍</span>
+          <span id="intro-card-venue">GOR SASANA KRIDA • SIARAN LANGSUNG</span>
+        </div>
+      </div>
+
+      <!-- MODE B: MATCHUP LOWER THIRD (BILAH BAWAH) -->
+      <div id="intro-lowerthird-mode" class="intro-lowerthird-bar" style="display: none;">
+        <!-- Label Event Kiri -->
+        <div class="intro-lt-badge">
+          <span class="intro-lt-dot"></span>
+          <span id="intro-lt-title">MATCH PREVIEW</span>
+        </div>
+
+        <!-- Sisi Tim A -->
+        <div class="intro-lt-team intro-lt-team-a">
+          <div class="intro-lt-logo-box">
+            <img id="intro-lt-a-logo" src="" alt="Logo A" class="intro-lt-img" style="display: none;">
+            <div id="intro-lt-a-fallback" class="intro-lt-fallback">A</div>
+          </div>
+          <span id="intro-lt-a-name" class="intro-lt-name">TIM A</span>
+        </div>
+
+        <!-- VS Tag -->
+        <div class="intro-lt-vs">VS</div>
+
+        <!-- Sisi Tim B -->
+        <div class="intro-lt-team intro-lt-team-b">
+          <span id="intro-lt-b-name" class="intro-lt-name">TIM B</span>
+          <div class="intro-lt-logo-box">
+            <img id="intro-lt-b-logo" src="" alt="Logo B" class="intro-lt-img" style="display: none;">
+            <div id="intro-lt-b-fallback" class="intro-lt-fallback">B</div>
+          </div>
+        </div>
+
+        <!-- Info Tambahan Kanan -->
+        <div class="intro-lt-info" id="intro-lt-info-box">
+          <span id="intro-lt-venue">BABAK FINAL</span>
         </div>
       </div>
 

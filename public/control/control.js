@@ -78,6 +78,18 @@
     btnSaveSubtextQuick: document.getElementById('btn-save-subtext-quick'),
     subtextStatusFeedback: document.getElementById('subtext-status-feedback'),
 
+    // Grafis Intro Sebelum Pertandingan
+    introControlCard: document.getElementById('intro-control-card'),
+    introLiveStatus: document.getElementById('intro-live-status'),
+    introStatusText: document.getElementById('intro-status-text'),
+    introInputTitle: document.getElementById('intro-input-title'),
+    introInputSubtitle: document.getElementById('intro-input-subtitle'),
+    introInputVenue: document.getElementById('intro-input-venue'),
+    btnIntroCard: document.getElementById('btn-intro-card'),
+    btnIntroLowerthird: document.getElementById('btn-intro-lowerthird'),
+    btnIntroHide: document.getElementById('btn-intro-hide'),
+    introFeedbackMsg: document.getElementById('intro-feedback-msg'),
+
     // Modals
     modalEditTeam: document.getElementById('modal-edit-team'),
     formEditTeam: document.getElementById('form-edit-team'),
@@ -250,6 +262,30 @@
       }
     }
 
+    // Grafis Intro Sebelum Pertandingan (Matchup Card / Lower Third)
+    if (els.introLiveStatus && els.introStatusText) {
+      if (state.introGraphic && state.introGraphic.visible) {
+        els.introLiveStatus.classList.add('live');
+        const modeLabel = state.introGraphic.mode === 'lowerthird' ? 'LOWER THIRD ON-AIR' : 'MATCHUP CARD ON-AIR';
+        els.introStatusText.textContent = `🔴 ${modeLabel}`;
+      } else {
+        els.introLiveStatus.classList.remove('live');
+        els.introStatusText.textContent = 'OFF-AIR';
+      }
+    }
+
+    if (state.introGraphic) {
+      if (els.introInputTitle && !els.introInputTitle.matches(':focus') && state.introGraphic.title !== undefined) {
+        els.introInputTitle.value = state.introGraphic.title;
+      }
+      if (els.introInputSubtitle && !els.introInputSubtitle.matches(':focus') && state.introGraphic.subtitle !== undefined) {
+        els.introInputSubtitle.value = state.introGraphic.subtitle;
+      }
+      if (els.introInputVenue && !els.introInputVenue.matches(':focus') && state.introGraphic.venue !== undefined) {
+        els.introInputVenue.value = state.introGraphic.venue;
+      }
+    }
+
     // Visibilitas Overlay
     if (state.visible === false) {
       els.btnToggleVis.classList.add('hidden-mode');
@@ -372,6 +408,7 @@
     if (type.startsWith('possession_')) return `Bola untuk ${type.replace('possession_', '')}`;
     if (type === 'swap_sides') return 'Tukar Sisi Lapangan';
     if (type === 'reset_timeouts_fiba') return 'Reset Timeout Standar FIBA';
+    if (type === 'intro_graphic') return 'Grafis Intro Pertandingan';
     if (type === 'reset_match') return 'Reset Pertandingan';
     return type;
   }
@@ -426,6 +463,37 @@
         socket.emit('action:reset_timeouts_fiba', { matchId });
       }
     });
+  }
+
+  // Grafis Intro Sebelum Pertandingan (Matchup Card & Lower Third)
+  function sendIntroGraphic(visible, mode) {
+    const title = els.introInputTitle ? els.introInputTitle.value.trim() : '';
+    const subtitle = els.introInputSubtitle ? els.introInputSubtitle.value.trim() : '';
+    const venue = els.introInputVenue ? els.introInputVenue.value.trim() : '';
+
+    socket.emit('action:intro_graphic', { matchId, visible, mode, title, subtitle, venue }, (res) => {
+      if (res && res.error) {
+        alert(res.error);
+        return;
+      }
+      if (els.introFeedbackMsg) {
+        els.introFeedbackMsg.textContent = visible
+          ? `✓ Grafis Intro (${mode === 'lowerthird' ? 'Lower Third' : 'Matchup Card'}) Aktif di Layar!`
+          : '✓ Grafis Intro Selesai (Off-Air)';
+        els.introFeedbackMsg.style.display = 'inline-block';
+        setTimeout(() => { els.introFeedbackMsg.style.display = 'none'; }, 2500);
+      }
+    });
+  }
+
+  if (els.btnIntroCard) {
+    els.btnIntroCard.addEventListener('click', () => sendIntroGraphic(true, 'matchup'));
+  }
+  if (els.btnIntroLowerthird) {
+    els.btnIntroLowerthird.addEventListener('click', () => sendIntroGraphic(true, 'lowerthird'));
+  }
+  if (els.btnIntroHide) {
+    els.btnIntroHide.addEventListener('click', () => sendIntroGraphic(false));
   }
 
   // ==========================================

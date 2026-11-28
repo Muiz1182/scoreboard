@@ -27,6 +27,10 @@ describe('Unit Tests: Logika Inti Scoreboard Basket', () => {
     assert.strictEqual(state.timeoutsB, 5);
     assert.strictEqual(state.possession, 'none');
     assert.strictEqual(state.visible, true);
+    assert.strictEqual(state.swapSides, false);
+    assert.ok(state.introGraphic);
+    assert.strictEqual(state.introGraphic.visible, false);
+    assert.strictEqual(state.introGraphic.mode, 'matchup');
   });
 
   it('skor tidak boleh menjadi negatif saat dikurangi', () => {
@@ -137,5 +141,19 @@ describe('Unit Tests: Logika Inti Scoreboard Basket', () => {
     const paused = snapshotShotClock(shotClock, startTime + 4200);
     assert.strictEqual(paused.running, false);
     assert.strictEqual(paused.remainingSeconds, 20);
+  });
+
+  it('pengaturan intro graphic harus mendukung mode matchup dan lowerthird', () => {
+    const state = getDefaultScoreboardState();
+    state.introGraphic.visible = true;
+    state.introGraphic.mode = 'lowerthird';
+    state.introGraphic.title = 'GRAND FINAL';
+    state.introGraphic.subtitle = 'SERI JAKARTA';
+    state.introGraphic.venue = 'GOR BULUNGAN';
+
+    assert.strictEqual(state.introGraphic.visible, true);
+    assert.strictEqual(state.introGraphic.mode, 'lowerthird');
+    assert.strictEqual(state.introGraphic.title, 'GRAND FINAL');
+    assert.strictEqual(state.introGraphic.venue, 'GOR BULUNGAN');
   });
 });

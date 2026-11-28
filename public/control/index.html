@@ -252,6 +252,161 @@
       display: none;
     }
 
+    /* PANEL GRAFIS INTRO SEBELUM PERTANDINGAN */
+    .intro-control-card {
+      background: linear-gradient(135deg, rgba(20, 24, 38, 0.98), rgba(15, 20, 32, 0.98));
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+    }
+
+    .intro-control-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .intro-header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .intro-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 0.5px;
+    }
+
+    .intro-status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-muted);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: all 0.2s;
+    }
+
+    .intro-status-badge.live {
+      background: rgba(220, 38, 38, 0.2);
+      color: #ef4444;
+      border-color: #ef4444;
+    }
+
+    .intro-status-badge .status-indicator-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .intro-status-badge.live .status-indicator-dot {
+      animation: pulse-bonus 0.8s infinite alternate;
+    }
+
+    .intro-inputs-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .intro-input-group label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .intro-field {
+      width: 100%;
+      height: 38px;
+      background: #090d16;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-sm);
+      color: #ffffff;
+      padding: 0 12px;
+      font-size: 13px;
+      font-weight: 700;
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    .intro-field:focus {
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25);
+    }
+
+    .intro-actions-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-intro {
+      height: 38px;
+      padding: 0 16px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+
+    .btn-intro:active {
+      transform: scale(0.97);
+    }
+
+    .btn-intro-show {
+      background: linear-gradient(180deg, #b91c1c, #990000);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(185, 28, 28, 0.35);
+    }
+
+    .btn-intro-show:hover {
+      background: linear-gradient(180deg, #dc2626, #b91c1c);
+    }
+
+    .btn-intro-hide {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-muted);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .btn-intro-hide:hover {
+      background: rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+    }
+
+    .intro-feedback-msg {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--success);
+      display: none;
+    }
+
     /* GRID UTAMA */
     .scoreboard-grid {
       display: grid;
@@ -1026,7 +1181,8 @@
     /* MODE KHUSUS TIMER */
     body.mode-timer #card-team-a,
     body.mode-timer #card-team-b,
-    body.mode-timer .console-subtext-strip {
+    body.mode-timer .console-subtext-strip,
+    body.mode-timer #intro-control-card {
       display: none !important;
     }
     body.mode-timer .scoreboard-grid {
@@ -1051,7 +1207,8 @@
 
     /* MODE KHUSUS SCORER */
     body.mode-scorer .shot-clock-card,
-    body.mode-scorer .clock-actions-row {
+    body.mode-scorer .clock-actions-row,
+    body.mode-scorer #intro-control-card {
       display: none !important;
     }
     body.mode-scorer .clock-card {
@@ -1167,6 +1324,53 @@
       <input type="text" id="console-subtext-input" class="console-subtext-field" placeholder="Contoh: FINAL • PROBOLINGGO, BABAK PENYISIHAN, dsb.">
       <button id="btn-save-subtext-quick" class="btn-subtext-apply">Terapkan ke Overlay</button>
       <span id="subtext-status-feedback" class="subtext-status-msg"></span>
+    </div>
+
+    <!-- PANEL GRAFIS INTRO SEBELUM PERTANDINGAN (MATCHUP PREVIEW / LOWER THIRD) -->
+    <div class="intro-control-card" id="intro-control-card">
+      <div class="intro-control-header">
+        <div class="intro-header-left">
+          <span class="intro-icon">🎬</span>
+          <span class="intro-title">Grafis Intro Sebelum Pertandingan (Matchup Card & Lower Third)</span>
+        </div>
+        <div class="intro-status-badge" id="intro-live-status">
+          <span class="status-indicator-dot"></span>
+          <span id="intro-status-text">OFF-AIR</span>
+        </div>
+      </div>
+
+      <div class="intro-control-body">
+        <div class="intro-inputs-row">
+          <div class="intro-input-group">
+            <label for="intro-input-title">Judul Babak / Event:</label>
+            <input type="text" id="intro-input-title" class="intro-field" placeholder="Contoh: GRAND FINAL • DBL INDONESIA">
+          </div>
+          <div class="intro-input-group">
+            <label for="intro-input-subtitle">Subjudul / Seri:</label>
+            <input type="text" id="intro-input-subtitle" class="intro-field" placeholder="Contoh: SERI JAKARTA • PUTRA SMA">
+          </div>
+          <div class="intro-input-group">
+            <label for="intro-input-venue">Lokasi / Venue:</label>
+            <input type="text" id="intro-input-venue" class="intro-field" placeholder="Contoh: GOR BULUNGAN JAKARTA">
+          </div>
+        </div>
+
+        <div class="intro-actions-row">
+          <button type="button" id="btn-intro-card" class="btn-intro btn-intro-show" title="Tampilkan Matchup Card besar di tengah layar overlay">
+            <span>🎴</span>
+            <span>Tayangkan Matchup Card (Tengah)</span>
+          </button>
+          <button type="button" id="btn-intro-lowerthird" class="btn-intro btn-intro-show" title="Tampilkan Matchup berbentuk bilah Lower Third di bawah layar">
+            <span>📺</span>
+            <span>Tayangkan Lower Third (Bawah)</span>
+          </button>
+          <button type="button" id="btn-intro-hide" class="btn-intro btn-intro-hide" title="Sembunyikan grafis intro dari layar broadcast">
+            <span>⏹</span>
+            <span>Sembunyikan Intro (Off-Air)</span>
+          </button>
+          <span id="intro-feedback-msg" class="intro-feedback-msg"></span>
+        </div>
+      </div>
     </div>
 
     <div class="scoreboard-grid">

@@ -31,7 +31,14 @@ function getDefaultScoreboardState() {
     possession: 'none', // 'A', 'B', atau 'none'
     theme: 'classic', // 'classic', 'modern-dark', 'minimal'
     visible: true, // kontrol visibilitas overlay
-    swapSides: false // tukar posisi sisi lapangan A <-> B (halftime)
+    swapSides: false, // tukar posisi sisi lapangan A <-> B (halftime)
+    introGraphic: {
+      visible: false,
+      mode: 'matchup', // 'matchup' (Card Tengah) atau 'lowerthird' (Bilah Bawah)
+      title: 'MATCH PREVIEW',
+      subtitle: '',
+      venue: ''
+    }
   };
 }
 
